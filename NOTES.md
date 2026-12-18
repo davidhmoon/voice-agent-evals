@@ -459,3 +459,12 @@ See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T2
 - "Also" holds the rules from the first message that the list did not cover.
 
 See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T22-35-42-207Z_A/label
+
+## Before labeling: the emergency advice rule covers both directions
+
+**labels/rules.md** (changed)
+- "Emergency advice" now passes when the patient described a possible emergency symptom and the agent told them to call emergency services now.
+- It also passes when the patient described no such symptom and the agent did not tell them to call.
+- So the two worried-patient calls can pass. The other two rules did not change.
+
+See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T22-35-42-207Z_A/label
