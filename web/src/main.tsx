@@ -19,7 +19,7 @@ createRoot(document.getElementById("root")!).render(
         <Routes>
           <Route path="/" element={<RunsPage />} />
           <Route path="/runs/:id" element={<RunPage />} />
-          <Route path="/runs/:id/label/:gradeName" element={<LabelPage />} />
+          <Route path="/runs/:id/label" element={<LabelPage />} />
           <Route path="/calls" element={<CallsPage />} />
           <Route path="/calls/:id" element={<CallPage />} />
         </Routes>

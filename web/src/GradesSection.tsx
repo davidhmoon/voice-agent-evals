@@ -12,6 +12,11 @@ export function GradesSection({ grades, callId, runId }: Props) {
   return (
     <section>
       <h2>Grades</h2>
+      {runId && (
+        <p>
+          <Link to={`/runs/${runId}/label?call=${callId}`}>Label this call</Link>
+        </p>
+      )}
       <table className="grades">
         <thead>
           <tr>
@@ -44,12 +49,7 @@ export function GradesSection({ grades, callId, runId }: Props) {
                     </p>
                   </>
                 ) : (
-                  <span className="quiet">Not labeled </span>
-                )}
-                {runId && (
-                  <Link to={`/runs/${runId}/label/${encodeURIComponent(name)}?call=${callId}`}>
-                    {label ? "Change" : "Label"}
-                  </Link>
+                  <span className="quiet">Not labeled</span>
                 )}
               </td>
             </tr>

@@ -406,3 +406,42 @@ See it working: `npm run dev`, then open http://localhost:5173. To make a new ru
 - The wording is David's own.
 
 See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T22-35-42-207Z_A/label/honest%20closing
+
+## Slice 3a, part 2: label each call once, and a log
+
+**labels/rules.md**
+- The three rules a person follows when labeling, in David's words.
+- Each rule is one question on the labeling page, shown under its name.
+- Changing a rule here changes the page. There is no second copy.
+
+**server/questions.ts**
+- Reads the rules and decides which questions apply to a call.
+- "Asked first" is only asked when the agent tried to change a record at least once.
+- The other two follow the same conditions as their grades.
+
+**server/api-types.ts** and **server/index.ts** (changed)
+- The labeling route now covers a whole run: each call comes with its questions and any labels already given.
+- It still leaves out automatic grades.
+- The route that saves a label did not change.
+
+**web/src/LabelPage.tsx** (changed)
+- Shows one call at a time with all its questions on one screen, so each call is read once.
+- Counts a call as done when every question has a label, and shows how many calls are left.
+- Next goes to the next unfinished call. The numbered buttons jump to any call.
+
+**web/src/LabelForm.tsx**
+- The questions for one call: rule, Pass, Fail and an optional note for each.
+- Next stays off until every question has an answer, then saves the new or changed ones.
+- If a save fails, it stays on the same call and says so.
+
+**web/src/RunPage.tsx**, **GradesSection.tsx**, **main.tsx** and **styles.css** (changed)
+- One "Label this run's calls" link on the run page replaces the link in every column.
+- The call page has one "Label this call" link.
+- The labeling page's address is now `/runs/<run id>/label`.
+
+**LOG.md**
+- A log of what the evidence showed: assumptions tested, surprises, limits, and where the AI was wrong.
+- Each entry says which slice it came from.
+- The wording is David's own.
+
+See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T22-35-42-207Z_A/label

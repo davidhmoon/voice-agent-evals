@@ -5,6 +5,7 @@ import type { AutomaticGrade } from "./grades/index.ts";
 import type { Change } from "./grades/list-changes.ts";
 import type { Label } from "./labels.ts";
 import type { PolicyRule } from "./policy.ts";
+import type { Question } from "./questions.ts";
 import type { Situation } from "./situation.ts";
 
 // One grade for one call. "passed" is the result that counts: the person's label if
@@ -59,10 +60,14 @@ export type CallDetail = {
   grades: Grade[];
 };
 
-// GET /api/runs/:id/labeling/:gradeName. Automatic grades are left out on purpose, so
-// they cannot sway the person who is labeling.
+// GET /api/runs/:id/labeling: every call in a run, with the questions that apply to it.
+// Automatic grades are left out on purpose, so they cannot sway the person labeling.
 export type LabelingDetail = {
   run: Run;
-  grade_name: string;
-  calls: { id: string; call: CallRecord; changes: Change[]; label: Label | null }[];
+  calls: {
+    id: string;
+    call: CallRecord;
+    changes: Change[];
+    questions: (Question & { label: Label | null })[];
+  }[];
 };

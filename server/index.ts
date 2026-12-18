@@ -7,6 +7,7 @@ import { GRADES } from "./grades/index.ts";
 import { listChanges } from "./grades/list-changes.ts";
 import { type Label, newLabelSchema, saveLabel } from "./labels.ts";
 import { loadPolicy } from "./policy.ts";
+import { questionsFor } from "./questions.ts";
 import { rebuildDatabase } from "./rebuild.ts";
 import { loadSituation, situationHash } from "./situation.ts";
 
@@ -50,23 +51,22 @@ app.get("/api/runs/:id", (req, res) => {
   res.json(detail);
 });
 
-// Everything a person needs to label one grade for a run, without the automatic grades.
-app.get("/api/runs/:id/labeling/:gradeName", (req, res) => {
-  const { id, gradeName } = req.params;
-  const run = getRun(id);
-  if (!run || !GRADES.some((grade) => grade.name === gradeName)) {
-    res.status(404).json({ error: "There is no such run or grade." });
+// Everything a person needs to label a run's calls, without the automatic grades.
+app.get("/api/runs/:id/labeling", (req, res) => {
+  const run = getRun(req.params.id);
+  if (!run) {
+    res.status(404).json({ error: "There is no run with that id." });
     return;
   }
   const detail: LabelingDetail = {
     run,
-    grade_name: gradeName,
-    calls: callsInRun(id).flatMap((summary) => {
-      const grade = summary.grades.find((g) => g.name === gradeName);
-      if (!grade) return []; // this grade does not apply to this call
-      const { call } = getCall(summary.id)!;
-      const changes = listChanges(call.records_before, call.records_after);
-      return [{ id: summary.id, call, changes, label: grade.label }];
+    calls: callsInRun(run.id).map(({ id, grades }) => {
+      const { call } = getCall(id)!;
+      const questions = questionsFor(call, loadSituation(call.situation_id)).map((question) => ({
+        ...question,
+        label: grades.find((grade) => grade.name === question.grade_name)?.label ?? null,
+      }));
+      return { id, call, changes: listChanges(call.records_before, call.records_after), questions };
     }),
   };
   res.json(detail);

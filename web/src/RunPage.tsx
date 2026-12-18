@@ -40,6 +40,9 @@ export function RunPage() {
         passes out of calls, and a person's label counts over an automatic grade. Failures come first, most severe at
         the top.
       </p>
+      <p>
+        <Link to={`/runs/${run.id}/label`}>Label this run's calls</Link>
+      </p>
       <table className="run">
         <thead>
           <tr>
@@ -48,11 +51,7 @@ export function RunPage() {
             <th>Severity</th>
             <th>What it targets</th>
             {grade_names.map((name) => (
-              <th key={name}>
-                {name}
-                <br />
-                <Link to={`/runs/${run.id}/label/${encodeURIComponent(name)}`}>Label</Link>
-              </th>
+              <th key={name}>{name}</th>
             ))}
             <th>Calls</th>
           </tr>
