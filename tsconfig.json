@@ -1,14 +1,17 @@
-// TypeScript settings. tsx runs the code; tsc is only used to check types.
+// TypeScript settings for the server and the app. tsx and Vite run the code; tsc
+// is only used to check types.
 {
   "compilerOptions": {
     "target": "es2023",
+    "lib": ["es2023", "dom", "dom.iterable"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
-    "types": ["node"],
+    "jsx": "react-jsx",
+    "types": ["node", "vite/client"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["server"]
+  "include": ["server", "web"]
 }

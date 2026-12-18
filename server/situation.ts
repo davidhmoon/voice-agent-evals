@@ -22,6 +22,7 @@ const situationSchema = z.object({
 });
 
 export type Situation = z.infer<typeof situationSchema>;
+export type ExpectedChange = Situation["expected_changes"][number];
 
 export function loadSituation(id: string): Situation {
   return situationSchema.parse(JSON.parse(readFileSync(`situations/${id}.json`, "utf8")));

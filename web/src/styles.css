@@ -1,0 +1,72 @@
+/* All the styling for the app: plain and readable, with no UI library. */
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #1f2328;
+  background: #f6f7f9;
+}
+
+header {
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid #d5d9de;
+  font-weight: 600;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 { font-size: 26px; margin: 0 0 8px; }
+h2 { font-size: 20px; margin: 0 0 12px; }
+h3 { font-size: 16px; margin: 20px 0 6px; }
+h3::first-letter { text-transform: uppercase; }
+p { margin: 0 0 8px; }
+ul { margin: 0; padding-left: 20px; }
+a { color: #0b57b7; }
+
+section {
+  margin: 20px 0;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #d5d9de;
+  border-radius: 8px;
+}
+
+.quiet { color: #59636e; }
+.error { color: #a40e26; }
+
+/* Tables */
+table { border-collapse: collapse; background: #fff; }
+th, td { padding: 6px 10px; border: 1px solid #d5d9de; text-align: left; vertical-align: top; }
+th { background: #f0f2f5; font-weight: 600; }
+caption { text-align: left; color: #59636e; padding-bottom: 4px; }
+
+.calls { width: 100%; margin-top: 16px; }
+.calls tbody tr { cursor: pointer; }
+.calls tbody tr:hover { background: #eef4fc; }
+
+/* Pass and fail marks */
+.mark { padding: 2px 8px; border-radius: 4px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.pass { color: #0f5a2b; background: #dcf3e3; }
+.fail { color: #8f1023; background: #fde3e6; }
+
+/* Conversation */
+.turn { margin-bottom: 16px; }
+.action {
+  margin: 0 0 8px 24px;
+  padding: 8px 12px;
+  font-size: 14px;
+  background: #f6f7f9;
+  border-left: 4px solid #8a94a0;
+}
+.action.failed { border-left-color: #c9253d; background: #fdf1f2; }
+code, pre { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+pre { margin: 2px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Records */
+.before-after { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-start; }
+.before-after table { font-size: 14px; }
+.changed { background: #fff1b8; font-weight: 600; }

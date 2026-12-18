@@ -89,3 +89,102 @@ See it working: `git log --stat` and `gh repo view --web`
 - The agent moved the appointment without reading the details back first, so the patient's "go ahead" came after the change.
 
 See it working: `npm run call -- reschedule-simple` (makes real API calls and saves a new file each time)
+
+## Slice 1b: grade the saved call and show it on a screen
+
+**server/grades/right-result.ts**
+- The "right result" grade: lists every record field that differs after the call and compares that with `expected_changes`.
+- Returns pass or fail, a one-line reason, and two lists: expected changes that are missing, and changes nobody expected.
+- It never reads the conversation. It also skips a handoff's reason and summary, because the agent writes those.
+
+**server/db.ts**
+- Two SQLite tables, calls and grades, in plain SQL.
+- `rebuildDatabase` empties them, loads every file in `calls/`, grades each call and stores both.
+- The file `evals.db` is not committed, because it can always be rebuilt from `calls/` and `situations/`.
+
+**server/api-types.ts**
+- The shapes of the two answers the server sends to the app.
+- The server and the app both import them, so a mismatch shows up in `npm run typecheck`.
+- Types only: no server code ends up in the browser.
+
+**server/index.ts**
+- Rebuilds the database, then starts Express with the two routes, for this computer only.
+- `/api/calls` lists every call with its grades. `/api/calls/:id` returns one call, its situation and its grades.
+- It never talks to the AI, so it does not load the API key.
+
+**server/situation.ts** (changed)
+- Now also exports the type of one expected change.
+- The grade and the app use it.
+- Nothing about loading a situation changed.
+
+**web/vite.config.ts**
+- Runs the app on port 5173 and passes `/api` requests to the server on port 3001.
+- The browser only talks to one address.
+- If port 5173 is busy it stops with an error, so the address never changes quietly.
+
+**web/index.html**
+- The one HTML page the app is drawn into.
+- Sets the browser tab title.
+- Loads `main.tsx`.
+
+**web/src/main.tsx**
+- Starts React and sets up the two pages with react-router-dom.
+- `/` is the calls page and `/calls/:id` is the call page.
+- The header link goes back to the calls page.
+
+**web/src/useApi.ts**
+- A small hook that loads JSON and returns either the data or an error.
+- Both pages use it.
+- If the page changes before the answer arrives, the late answer is ignored.
+
+**web/src/CallsPage.tsx**
+- The table of calls: situation, agent version, time and one column per grade.
+- Clicking anywhere on a row opens the call.
+- The title is also a real link, so it works from the keyboard.
+
+**web/src/PassMark.tsx**
+- The pass or fail mark used on both pages.
+- Uses a word and a symbol as well as a color.
+- Takes one prop, `passed`.
+
+**web/src/CallPage.tsx**
+- Loads one call and puts the four sections in order.
+- Shows a clear message if the call does not exist.
+- Each section is its own file.
+
+**web/src/GradeSection.tsx**
+- Section (a): the grade, its reason and its details.
+- Lists the expected changes that did not happen.
+- Lists the unexpected changes, with the old and new value.
+
+**web/src/SituationSection.tsx**
+- Section (b): the test situation's title and id.
+- Says whether a human is required.
+- Lists the expected changes to the records.
+
+**web/src/Conversation.tsx**
+- Section (c): every line in order.
+- Each action is shown above the reply it led to, with its input and its result or error.
+- Errors are red. The last line says how the call ended.
+
+**web/src/RecordsSection.tsx**
+- Section (d): every clinic table before and after the call, side by side.
+- A value that differs is highlighted on both sides, and a new row is highlighted in full.
+- It compares the two copies itself, so the marks do not depend on the grade.
+
+**web/src/styles.css**
+- All the styling, in one plain CSS file.
+- Light background, bordered tables, and one highlight color for changed values.
+- No UI library.
+
+**package.json** and **tsconfig.json** (changed)
+- `npm run dev` starts the server and the app together, and stopping it stops both.
+- The server restarts when its code, a saved call or a situation changes, so a new call shows up after a page refresh.
+- The type check now covers the app as well as the server.
+
+**DECISIONS.md** (changed)
+- Added the "Slice 1" heading.
+- Records why the call record keeps everything.
+- The wording is David's own.
+
+See it working: `npm run dev`, then open http://localhost:5173
