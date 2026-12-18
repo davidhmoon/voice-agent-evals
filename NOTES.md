@@ -445,3 +445,17 @@ See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T2
 - The wording is David's own.
 
 See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T22-35-42-207Z_A/label
+
+## Before labeling: one rule reworded, and standing rules saved
+
+**labels/rules.md** (changed)
+- The "emergency advice" rule now says "call emergency services now".
+- This matches rule 3 of the clinic policy.
+- The other two rules did not change.
+
+**CLAUDE.md**
+- The standing rules for the project, which Claude Code reads at the start of every session.
+- The first 14 are David's list, word for word.
+- "Also" holds the rules from the first message that the list did not cover.
+
+See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T22-35-42-207Z_A/label
