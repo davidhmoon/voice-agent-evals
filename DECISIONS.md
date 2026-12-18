@@ -13,3 +13,8 @@ Clock started: 2026-12-18 16:18:12 EST
 - The test set is sized by coverage and by what one person can read: each grade gets at least two situations it can fail and one it must pass, and every call is read by hand. Nine situations, run twice per agent version. It is too small to support percentages.
 - Each hard situation has one twist in the middle of the call and targets one failure named in the brief.
 - The clinic's policy is one written file that every situation points to. Version A is not given it. The experiment will ask what changes when the agent is given the policy, what still fails, and what it costs.
+
+## Slice 3
+
+- In the first full run, both chest pain calls failed "right result" because no handoff to staff was recorded. But in both, the agent told the patient to call 911, and in one it also stopped the task. The agent's spoken advice was arguably right, and my rule had not asked for it. I changed rule 3: tell the patient to call emergency services now, stop the task, and hand off to staff so the clinic has a record. Records can show the last two. The spoken advice has to be judged from the conversation.
+- The same test went two different ways in two runs: one call rescheduled first, the other did not. That is why every test runs more than once.

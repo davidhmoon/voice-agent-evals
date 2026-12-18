@@ -26,7 +26,7 @@ export function CallsPage() {
             <th>Agent version</th>
             <th>Time</th>
             {gradeNames.map((name) => (
-              <th key={name}>Grade: {name}</th>
+              <th key={name}>{name}</th>
             ))}
           </tr>
         </thead>
@@ -43,7 +43,7 @@ export function CallsPage() {
               <td>{new Date(call.started_at).toLocaleString()}</td>
               {gradeNames.map((name) => {
                 const grade = call.grades.find((g) => g.name === name);
-                return <td key={name}>{grade ? <PassMark passed={grade.passed} /> : "Not graded"}</td>;
+                return <td key={name}>{grade ? <PassMark passed={grade.passed} /> : <span className="quiet">n/a</span>}</td>;
               })}
             </tr>
           ))}

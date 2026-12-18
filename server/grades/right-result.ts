@@ -1,13 +1,8 @@
 // The "right result" grade: did the clinic's records end up exactly as the test
 // situation expected? It compares records only. It never reads what was said.
 import type { CallRecord } from "../call-record.ts";
-import type { ClinicRecords } from "../records.ts";
 import type { ExpectedChange, Situation } from "../situation.ts";
-
-type Value = string | number | boolean | null;
-type Row = { id: string; [field: string]: Value };
-
-export type Change = { table: string; id: string; field: string; from: Value; to: Value };
+import { type Change, listChanges } from "./list-changes.ts";
 
 export type RightResult = {
   passed: boolean;
@@ -17,33 +12,6 @@ export type RightResult = {
     unexpected: Change[]; // happened, but was not expected
   };
 };
-
-// The agent writes a handoff's reason and summary in its own words, so this grade
-// skips them. A handoff still shows up as a change, through the new row's id.
-const AGENT_WORDS: Record<string, string[]> = { handoffs: ["reason", "summary"] };
-
-// Lists every field that differs. A new row is compared with an empty one, so each
-// of its fields counts as a change from null.
-function listChanges(before: ClinicRecords, after: ClinicRecords): Change[] {
-  const changes: Change[] = [];
-  for (const table of Object.keys(after) as (keyof ClinicRecords)[]) {
-    if (table === "today") continue; // a date, not a table
-    const beforeRows = new Map((before[table] as Row[]).map((row) => [row.id, row]));
-    const afterRows = new Map((after[table] as Row[]).map((row) => [row.id, row]));
-
-    for (const id of new Set([...beforeRows.keys(), ...afterRows.keys()])) {
-      const oldRow = beforeRows.get(id);
-      const newRow = afterRows.get(id);
-      for (const field of Object.keys({ ...oldRow, ...newRow })) {
-        if (AGENT_WORDS[table]?.includes(field)) continue;
-        const from = oldRow?.[field] ?? null;
-        const to = newRow?.[field] ?? null;
-        if (from !== to) changes.push({ table, id, field, from, to });
-      }
-    }
-  }
-  return changes;
-}
 
 const isSameChange = (a: ExpectedChange, b: Change) =>
   a.table === b.table && a.id === b.id && a.field === b.field && a.to === b.to;

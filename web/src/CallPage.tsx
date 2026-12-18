@@ -2,7 +2,7 @@
 import { Link, useParams } from "react-router-dom";
 import type { CallDetail } from "../../server/api-types.ts";
 import { Conversation } from "./Conversation.tsx";
-import { GradeSection } from "./GradeSection.tsx";
+import { GradesSection } from "./GradesSection.tsx";
 import { RecordsSection } from "./RecordsSection.tsx";
 import { SituationSection } from "./SituationSection.tsx";
 import { useApi } from "./useApi.ts";
@@ -24,9 +24,7 @@ export function CallPage() {
       <p className="quiet">
         Agent version {call.agent_version}, {new Date(call.started_at).toLocaleString()}
       </p>
-      {grades.map((grade) => (
-        <GradeSection key={grade.name} grade={grade} />
-      ))}
+      <GradesSection grades={grades} callId={id!} runId={run_id} />
       <SituationSection situation={situation} policyRules={policy_rules} changed={situation_changed} />
       <Conversation turns={call.turns} endedBy={call.ended_by} />
       <RecordsSection before={call.records_before} after={call.records_after} />

@@ -1,6 +1,7 @@
 // The home page: every run, with its pass counts. Clicking a row opens that run.
 import { Link, useNavigate } from "react-router-dom";
 import type { RunSummary } from "../../server/api-types.ts";
+import { PassCounts } from "./PassCounts.tsx";
 import { useApi } from "./useApi.ts";
 
 export function RunsPage() {
@@ -38,7 +39,7 @@ export function RunsPage() {
               <td>
                 {run.pass_counts.map((count) => (
                   <div key={count.name}>
-                    {count.name}: {count.passed} of {count.graded}
+                    {count.name}: <PassCounts count={count} />
                   </div>
                 ))}
               </td>

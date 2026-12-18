@@ -1,5 +1,6 @@
 // Section (c): the conversation turn by turn. The actions behind a reply are shown
-// above it, because they ran before the agent said it.
+// above it, because they ran before the agent said it. A turn is a patient line and the
+// agent's reply, numbered the same way as in the grades.
 import type { Action, CallRecord, Turn } from "../../server/call-record.ts";
 
 export function Conversation({ turns, endedBy }: { turns: Turn[]; endedBy: CallRecord["ended_by"] }) {
@@ -9,6 +10,7 @@ export function Conversation({ turns, endedBy }: { turns: Turn[]; endedBy: CallR
       {turns.map((turn, i) => (
         // Turns never change order, so their position is a safe key.
         <div key={i} className="turn">
+          {turn.speaker === "patient" && <h3>Turn {i / 2 + 1}</h3>}
           {turn.speaker === "agent" && turn.actions.map((action, j) => <ActionBox key={j} action={action} />)}
           <p>
             <strong>{turn.speaker === "agent" ? "Agent" : "Patient"}:</strong> {turn.text}

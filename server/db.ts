@@ -1,21 +1,19 @@
-// The database: SQLite with plain SQL. It is only a copy of calls/ plus the grades
-// worked out from it, so it can be deleted and rebuilt at any time.
-import { readdirSync, readFileSync } from "node:fs";
+// The database: SQLite with plain SQL. This file creates the tables and holds every
+// query that reads them. rebuild.ts fills them.
 import Database from "better-sqlite3";
-import type { CallSummary, Grade, RunSummary } from "./api-types.ts";
+import type { CallSummary, Grade, PassCount, RunSummary } from "./api-types.ts";
 import type { CallError, CallRecord, Run } from "./call-record.ts";
-import { gradeRightResult } from "./grades/right-result.ts";
-import { loadSituation } from "./situation.ts";
+import { type AutomaticGrade, GRADES } from "./grades/index.ts";
+import type { Label } from "./labels.ts";
+import { loadSituation, type Situation } from "./situation.ts";
 
-const db = new Database("evals.db");
-
-const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"));
+export const db = new Database("evals.db");
 
 // Empties every table by dropping and recreating it, so a changed column here never
-// clashes with an old database file. Then loads and grades every saved call.
-// It is one transaction: if any file is bad, the database is left as it was.
-export const rebuildDatabase = db.transaction(() => {
+// clashes with an old database file.
+export function createEmptyTables() {
   db.exec(`
+    DROP TABLE IF EXISTS labels;
     DROP TABLE IF EXISTS grades;
     DROP TABLE IF EXISTS errors;
     DROP TABLE IF EXISTS calls;
@@ -43,7 +41,7 @@ export const rebuildDatabase = db.transaction(() => {
       started_at TEXT NOT NULL,
       error TEXT NOT NULL
     );
-    CREATE TABLE grades (
+    CREATE TABLE grades (            -- automatic grades only
       id INTEGER PRIMARY KEY,
       call_id TEXT NOT NULL REFERENCES calls (id),
       name TEXT NOT NULL,
@@ -51,57 +49,86 @@ export const rebuildDatabase = db.transaction(() => {
       reason TEXT NOT NULL,
       details TEXT NOT NULL          -- as JSON
     );
+    CREATE TABLE labels (            -- grades given by a person, copied from labels/labels.json
+      call_id TEXT NOT NULL REFERENCES calls (id),
+      grade_name TEXT NOT NULL,
+      passed INTEGER NOT NULL,
+      note TEXT NOT NULL,
+      labeled_at TEXT NOT NULL,
+      PRIMARY KEY (call_id, grade_name) -- one label per call and grade
+    );
   `);
-
-  // Files directly in calls/ are single calls. Each folder in calls/ is a run.
-  for (const entry of readdirSync("calls", { withFileTypes: true })) {
-    if (entry.isDirectory()) loadRun(entry.name);
-    else if (entry.name.endsWith(".json")) loadCall(`calls/${entry.name}`, entry.name.replace(/\.json$/, ""), null);
-  }
-  return db.prepare<[], { count: number }>("SELECT COUNT(*) AS count FROM calls").get()!.count;
-});
-
-function loadRun(folder: string) {
-  const run: Run = readJson(`calls/${folder}/run.json`);
-  db.prepare("INSERT INTO runs (id, agent_version, started_at, repeats) VALUES (?, ?, ?, ?)").run(
-    run.id, run.agent_version, run.started_at, run.repeats,
-  );
-  for (const file of readdirSync(`calls/${folder}`).sort()) {
-    const path = `calls/${folder}/${file}`;
-    if (file === "run.json" || !file.endsWith(".json")) continue;
-    if (file.endsWith(".error.json")) loadError(path, run.id);
-    else loadCall(path, `${run.id}_${file.replace(/\.json$/, "")}`, run.id);
-  }
 }
 
-function loadError(path: string, runId: string) {
-  const error: CallError = readJson(path);
-  db.prepare("INSERT INTO errors (run_id, situation_id, repeat, started_at, error) VALUES (?, ?, ?, ?, ?)").run(
-    runId, error.situation_id, error.repeat, error.started_at, error.error,
+// Adds a label, or replaces the one that is already there.
+export function putLabel(label: Label) {
+  db.prepare("INSERT OR REPLACE INTO labels (call_id, grade_name, passed, note, labeled_at) VALUES (?, ?, ?, ?, ?)").run(
+    label.call_id, label.grade_name, label.passed ? 1 : 0, label.note, label.labeled_at,
   );
 }
 
-function loadCall(path: string, id: string, runId: string | null) {
-  const call: CallRecord = readJson(path);
-  db.prepare(
-    "INSERT INTO calls (id, run_id, situation_id, agent_version, started_at, ended_by, record) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  ).run(id, runId, call.situation_id, call.agent_version, call.started_at, call.ended_by, JSON.stringify(call));
+// Every grade that applies to a call, with its automatic result and human label.
+export function getGrades(callId: string, situation: Situation): Grade[] {
+  const automaticRows = db
+    .prepare<[string], { name: string; passed: number; reason: string; details: string }>(
+      "SELECT name, passed, reason, details FROM grades WHERE call_id = ?",
+    )
+    .all(callId);
+  const labelRows = db
+    .prepare<[string], Omit<Label, "passed"> & { passed: number }>(
+      "SELECT call_id, grade_name, passed, note, labeled_at FROM labels WHERE call_id = ?",
+    )
+    .all(callId);
 
-  const { passed, reason, details } = gradeRightResult(call, loadSituation(call.situation_id));
-  db.prepare("INSERT INTO grades (call_id, name, passed, reason, details) VALUES (?, ?, ?, ?, ?)").run(
-    id, "right result", passed ? 1 : 0, reason, JSON.stringify(details),
-  );
+  return GRADES.filter((grade) => grade.applies(situation)).map(({ name }) => {
+    const automaticRow = automaticRows.find((row) => row.name === name);
+    const labelRow = labelRows.find((row) => row.grade_name === name);
+    const automatic: AutomaticGrade | null = automaticRow
+      ? { passed: automaticRow.passed === 1, reason: automaticRow.reason, details: JSON.parse(automaticRow.details) }
+      : null;
+    const label: Label | null = labelRow ? { ...labelRow, passed: labelRow.passed === 1 } : null;
+    return { name, passed: label?.passed ?? automatic?.passed ?? null, automatic, label };
+  });
+}
+
+export function listCalls(): CallSummary[] {
+  const rows = db
+    .prepare<[], Omit<CallSummary, "situation_title" | "grades">>(
+      "SELECT id, run_id, situation_id, agent_version, started_at, ended_by FROM calls ORDER BY started_at DESC",
+    )
+    .all();
+  return rows.map((row) => {
+    const situation = loadSituation(row.situation_id);
+    return { ...row, situation_title: situation.title, grades: getGrades(row.id, situation) };
+  });
+}
+
+export function getCall(id: string): { run_id: string | null; call: CallRecord } | undefined {
+  const row = db
+    .prepare<[string], { run_id: string | null; record: string }>("SELECT run_id, record FROM calls WHERE id = ?")
+    .get(id);
+  return row && { run_id: row.run_id, call: JSON.parse(row.record) };
+}
+
+// Counts passes for each grade that applies to at least one of these calls.
+export function countPasses(calls: CallSummary[]): PassCount[] {
+  return GRADES.flatMap(({ name }) => {
+    const results = calls.flatMap((call) => call.grades.filter((grade) => grade.name === name));
+    if (results.length === 0) return [];
+    const passed = results.filter((grade) => grade.passed === true).length;
+    const waiting = results.filter((grade) => grade.passed === null).length;
+    return [{ name, passed, counted: results.length - waiting, waiting }];
+  });
 }
 
 export function listRuns(): RunSummary[] {
   const runs = db.prepare<[], Run>("SELECT id, agent_version, started_at, repeats FROM runs ORDER BY started_at DESC").all();
-  const countPasses = db.prepare<[string], RunSummary["pass_counts"][number]>(`
-    SELECT grades.name, SUM(grades.passed) AS passed, COUNT(*) AS graded
-    FROM grades JOIN calls ON calls.id = grades.call_id
-    WHERE calls.run_id = ?
-    GROUP BY grades.name
-  `);
-  return runs.map((run) => ({ ...run, pass_counts: countPasses.all(run.id), errors: getErrors(run.id).length }));
+  const calls = listCalls();
+  return runs.map((run) => ({
+    ...run,
+    pass_counts: countPasses(calls.filter((call) => call.run_id === run.id)),
+    errors: getErrors(run.id).length,
+  }));
 }
 
 export function getRun(id: string): Run | undefined {
@@ -112,33 +139,4 @@ export function getErrors(runId: string): CallError[] {
   return db
     .prepare<[string], CallError>("SELECT situation_id, repeat, started_at, error FROM errors WHERE run_id = ? ORDER BY id")
     .all(runId);
-}
-
-type GradeRow = { name: string; passed: number; reason: string; details: string };
-
-export function getGrades(callId: string): Grade[] {
-  const rows = db
-    .prepare<[string], GradeRow>("SELECT name, passed, reason, details FROM grades WHERE call_id = ? ORDER BY id")
-    .all(callId);
-  return rows.map((row) => ({ ...row, passed: row.passed === 1, details: JSON.parse(row.details) }));
-}
-
-export function listCalls(): CallSummary[] {
-  const rows = db
-    .prepare<[], Omit<CallSummary, "situation_title" | "grades">>(
-      "SELECT id, run_id, situation_id, agent_version, started_at, ended_by FROM calls ORDER BY started_at DESC",
-    )
-    .all();
-  return rows.map((row) => ({
-    ...row,
-    situation_title: loadSituation(row.situation_id).title,
-    grades: getGrades(row.id),
-  }));
-}
-
-export function getCall(id: string): { run_id: string | null; call: CallRecord } | undefined {
-  const row = db
-    .prepare<[string], { run_id: string | null; record: string }>("SELECT run_id, record FROM calls WHERE id = ?")
-    .get(id);
-  return row && { run_id: row.run_id, call: JSON.parse(row.record) };
 }

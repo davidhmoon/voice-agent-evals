@@ -12,7 +12,7 @@ export function SituationSection({ situation, policyRules, changed }: Props) {
       <h2>Test situation</h2>
       {changed === true && (
         <p className="notice">
-          The situation file has changed since this call was made. The grade and the details below use the file as it is
+          The situation file has changed since this call was made. The grades and the details below use the file as it is
           now.
         </p>
       )}

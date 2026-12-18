@@ -1,15 +1,27 @@
 // The shapes the server sends to the app. Both sides import these types, so a
 // change to one that breaks the other shows up in npm run typecheck.
 import type { CallError, CallRecord, Run } from "./call-record.ts";
-import type { RightResult } from "./grades/right-result.ts";
+import type { AutomaticGrade } from "./grades/index.ts";
+import type { Change } from "./grades/list-changes.ts";
+import type { Label } from "./labels.ts";
 import type { PolicyRule } from "./policy.ts";
 import type { Situation } from "./situation.ts";
 
-export type Grade = RightResult & { name: string };
+// One grade for one call. "passed" is the result that counts: the person's label if
+// there is one, otherwise the automatic grade, or null when there is neither yet.
+export type Grade = {
+  name: string;
+  passed: boolean | null;
+  automatic: AutomaticGrade | null;
+  label: Label | null;
+};
+
+// How many calls passed one grade. Calls without a result yet are in "waiting".
+export type PassCount = { name: string; passed: number; counted: number; waiting: number };
 
 // GET /api/runs: one entry per run
 export type RunSummary = Run & {
-  pass_counts: { name: string; passed: number; graded: number }[]; // one per grade
+  pass_counts: PassCount[];
   errors: number; // calls that broke, so they have no grade
 };
 
@@ -22,13 +34,19 @@ export type CallSummary = {
   agent_version: string;
   started_at: string;
   ended_by: CallRecord["ended_by"];
-  grades: Grade[];
+  grades: Grade[]; // only the grades that apply to this call
 };
 
 // GET /api/runs/:id
 export type RunDetail = {
   run: Run;
-  situations: { situation: Situation; calls: CallSummary[]; errors: CallError[] }[];
+  grade_names: string[];
+  situations: {
+    situation: Situation;
+    calls: CallSummary[];
+    errors: CallError[];
+    pass_counts: PassCount[];
+  }[];
 };
 
 // GET /api/calls/:id
@@ -39,4 +57,12 @@ export type CallDetail = {
   policy_rules: PolicyRule[]; // the rules this situation points to, with their text
   situation_changed: boolean | null; // null when the call has no saved fingerprint
   grades: Grade[];
+};
+
+// GET /api/runs/:id/labeling/:gradeName. Automatic grades are left out on purpose, so
+// they cannot sway the person who is labeling.
+export type LabelingDetail = {
+  run: Run;
+  grade_name: string;
+  calls: { id: string; call: CallRecord; changes: Change[]; label: Label | null }[];
 };

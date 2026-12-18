@@ -4,7 +4,7 @@
 import { parseArgs } from "node:util";
 import { AGENT_VERSION } from "./agent.ts";
 import type { CallError, Run } from "./call-record.ts";
-import { gradeRightResult } from "./grades/right-result.ts";
+import { gradeCall } from "./grades/index.ts";
 import { runCall } from "./runner.ts";
 import { fileTime, saveOnce } from "./save.ts";
 import { listSituationIds, loadSituation } from "./situation.ts";
@@ -42,8 +42,9 @@ async function worker() {
     try {
       const call = await runCall(situation);
       saveOnce(`${folder}/${name}.json`, call);
-      const { passed, reason } = gradeRightResult(call, situation);
-      console.log(`${passed ? "PASS " : "FAIL "} ${name}: ${reason}`);
+      const failed = gradeCall(call, situation).filter((grade) => !grade.passed);
+      console.log(`${failed.length === 0 ? "PASS " : "FAIL "} ${name}`);
+      for (const grade of failed) console.log(`        ${grade.name}: ${grade.reason}`);
     } catch (err) {
       const error = err instanceof Error ? err.message : String(err);
       const callError: CallError = { situation_id: situation.id, repeat, started_at: callStartedAt, error };
