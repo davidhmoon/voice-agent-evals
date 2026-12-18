@@ -1,4 +1,5 @@
-// The calls page: a table of every saved call. Clicking a row opens that call.
+// The calls page: a table of every saved call, in any run or in none. Clicking a row
+// opens that call.
 import { Link, useNavigate } from "react-router-dom";
 import type { CallSummary } from "../../server/api-types.ts";
 import { PassMark } from "./PassMark.tsx";
@@ -16,9 +17,9 @@ export function CallsPage() {
 
   return (
     <>
-      <h1>Calls</h1>
+      <h1>All calls</h1>
       {calls.length === 0 && <p>No saved calls yet. Run one with: npm run call -- reschedule-simple</p>}
-      <table className="calls">
+      <table className="clickable">
         <thead>
           <tr>
             <th>Situation</th>

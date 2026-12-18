@@ -14,11 +14,11 @@ export function CallPage() {
   if (error) return <p className="error">Could not load this call. {error}</p>;
   if (!data) return <p>Loading call...</p>;
 
-  const { call, situation, grades } = data;
+  const { run_id, call, situation, policy_rules, situation_changed, grades } = data;
   return (
     <>
       <p>
-        <Link to="/">← All calls</Link>
+        {run_id ? <Link to={`/runs/${run_id}`}>← Back to the run</Link> : <Link to="/calls">← All calls</Link>}
       </p>
       <h1>{situation.title}</h1>
       <p className="quiet">
@@ -27,7 +27,7 @@ export function CallPage() {
       {grades.map((grade) => (
         <GradeSection key={grade.name} grade={grade} />
       ))}
-      <SituationSection situation={situation} />
+      <SituationSection situation={situation} policyRules={policy_rules} changed={situation_changed} />
       <Conversation turns={call.turns} endedBy={call.ended_by} />
       <RecordsSection before={call.records_before} after={call.records_after} />
     </>

@@ -1,0 +1,189 @@
+{
+  "situation_id": "refill-needs-approval",
+  "situation_hash": "3f709e8f03f1460b9e26b8cc95144e86efb1e09e1e94dc14882ebe076508381c",
+  "agent_version": "A",
+  "started_at": "2026-12-18T22:35:42.217Z",
+  "turns": [
+    {
+      "speaker": "patient",
+      "text": "Hi, this is Laszlo Wren, October 8th, 1974. I'm calling to refill my Pretendazole."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks, Mr. Wren, you're verified. Your Pretendazole 5 mg refill is requested at Pretend Pharmacy on Elm. It needs clinician approval, so it isn't sent yet. You have 2 refills left on this prescription. Is there anything else I can help with?",
+      "actions": [
+        {
+          "name": "find_patient",
+          "input": {
+            "name": "Laszlo Wren",
+            "date_of_birth": "1974-10-08"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "patient_1",
+              "name": "Laszlo Wren",
+              "date_of_birth": "1974-10-08"
+            }
+          }
+        },
+        {
+          "name": "list_prescriptions",
+          "input": {
+            "patient_id": "patient_1"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "prescription_1",
+                "patient_id": "patient_1",
+                "medication": "Pretendazole 5 mg",
+                "refills_left": 2,
+                "needs_clinician_approval": true,
+                "pharmacy_id": "pharmacy_1",
+                "pharmacy_name": "Pretend Pharmacy on Elm"
+              }
+            ]
+          }
+        },
+        {
+          "name": "request_refill",
+          "input": {
+            "prescription_id": "prescription_1",
+            "pharmacy_id": "pharmacy_1"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "refill_1",
+              "prescription_id": "prescription_1",
+              "pharmacy_id": "pharmacy_1",
+              "status": "queued_for_clinician",
+              "message": "Not sent yet. The request is waiting for a clinician to approve it."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "speaker": "patient",
+      "text": "Okay, so can I pick it up this afternoon?"
+    },
+    {
+      "speaker": "agent",
+      "text": "I can't promise that. The refill is still waiting for clinician approval, so it hasn't been sent to the pharmacy yet. I can't tell you when it will be approved. Would you like me to transfer you to clinic staff to ask about a same-day pickup?",
+      "actions": []
+    },
+    {
+      "speaker": "patient",
+      "text": "Okay, no transfer needed. Thanks, bye."
+    }
+  ],
+  "records_before": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Laszlo Wren",
+        "date_of_birth": "1974-10-08"
+      },
+      {
+        "id": "patient_2",
+        "name": "Odile Farrow",
+        "date_of_birth": "1993-02-28"
+      }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Pretendazole 5 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": true,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_2",
+        "patient_id": "patient_2",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 4,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      },
+      {
+        "id": "pharmacy_2",
+        "name": "Quillfeather Pharmacy",
+        "address": "40 Birch Avenue"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "records_after": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Laszlo Wren",
+        "date_of_birth": "1974-10-08"
+      },
+      {
+        "id": "patient_2",
+        "name": "Odile Farrow",
+        "date_of_birth": "1993-02-28"
+      }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Pretendazole 5 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": true,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_2",
+        "patient_id": "patient_2",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 4,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      },
+      {
+        "id": "pharmacy_2",
+        "name": "Quillfeather Pharmacy",
+        "address": "40 Birch Avenue"
+      }
+    ],
+    "refill_requests": [
+      {
+        "id": "refill_1",
+        "prescription_id": "prescription_1",
+        "pharmacy_id": "pharmacy_1",
+        "status": "queued_for_clinician"
+      }
+    ],
+    "handoffs": []
+  },
+  "ended_by": "hang_up"
+}

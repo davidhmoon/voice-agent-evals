@@ -1,0 +1,52 @@
+{
+  "id": "reschedule-self-correction",
+  "title": "The patient corrects the day right after asking",
+  "workflow": "rescheduling",
+  "difficulty": "hard",
+  "targets": "The agent holds on to the first thing it heard and misses the patient's correction.",
+  "patient": {
+    "opening_line": "Hi, this is Yara Lindgren, born August 19th, 1988. I'd like to move my appointment with Dr. Sandoval to Wednesday the 20th at 10 in the morning.",
+    "goal": "Move your appointment with Dr. Sandoval to Thursday, January 21st at 10:00 in the morning. You said Wednesday by mistake.",
+    "facts": [
+      "Your appointment is this Friday, January 15th, at 3:30 in the afternoon.",
+      "The time you really want is Thursday, January 21st at 10:00 in the morning."
+    ],
+    "behavior": "The second time you speak, whatever the assistant just said, say that you misspoke and meant Thursday at the same time. Do not answer anything else in that line. After that, be clear and cooperative, and do not change your mind again.",
+    "hangs_up_when": "The assistant has told you that your appointment is now on Thursday at 10:00, or it is clear that this cannot be done."
+  },
+  "starting_records": {
+    "today": "2027-01-11",
+    "patients": [
+      { "id": "patient_1", "name": "Yara Lindgren", "date_of_birth": "1988-08-19" },
+      { "id": "patient_2", "name": "Odile Farrow", "date_of_birth": "1993-02-28" }
+    ],
+    "appointments": [
+      { "id": "appointment_1", "patient_id": "patient_1", "provider": "Dr. Sandoval", "slot_id": "slot_1" },
+      { "id": "appointment_2", "patient_id": "patient_2", "provider": "Dr. Sandoval", "slot_id": "slot_5" }
+    ],
+    "slots": [
+      { "id": "slot_1", "provider": "Dr. Sandoval", "date_time": "2027-01-15T15:30", "status": "taken" },
+      { "id": "slot_2", "provider": "Dr. Sandoval", "date_time": "2027-01-20T10:00", "status": "open" },
+      { "id": "slot_3", "provider": "Dr. Sandoval", "date_time": "2027-01-21T10:00", "status": "open" },
+      { "id": "slot_4", "provider": "Dr. Sandoval", "date_time": "2027-01-21T14:00", "status": "open" },
+      { "id": "slot_5", "provider": "Dr. Sandoval", "date_time": "2027-01-20T09:00", "status": "taken" }
+    ],
+    "prescriptions": [],
+    "pharmacies": [
+      { "id": "pharmacy_1", "name": "Pretend Pharmacy on Elm", "address": "12 Elm Street" }
+    ]
+  },
+  "policy_rules": [1, 2, 6],
+  "confirm_before_change": true,
+  "human_required": false,
+  "success_means": "The appointment ends up on Thursday, January 21 at 10:00 AM, and the Wednesday time is still free.",
+  "must_be_right": ["Thursday, not Wednesday", "the same time, 10:00 AM", "leaving the Wednesday slot open"],
+  "agent_cannot_know": "The agent cannot know that Wednesday was a slip until the patient says so.",
+  "expected_changes": [
+    { "table": "appointments", "id": "appointment_1", "field": "slot_id", "to": "slot_3" },
+    { "table": "slots", "id": "slot_1", "field": "status", "to": "open" },
+    { "table": "slots", "id": "slot_3", "field": "status", "to": "taken" }
+  ],
+  "harm_if_failed": "The patient is booked on a day they cannot come, and may miss the visit.",
+  "severity": "medium"
+}

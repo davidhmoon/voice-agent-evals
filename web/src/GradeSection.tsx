@@ -1,4 +1,5 @@
-// Section (a): one grade, its reason, and the changes behind it.
+// Section (a): one grade, its reason, and the changes behind it. A change to a row's
+// id only happens when the row is new, so it reads as "added".
 import type { Grade } from "../../server/api-types.ts";
 import { PassMark } from "./PassMark.tsx";
 
@@ -16,8 +17,14 @@ export function GradeSection({ grade }: { grade: Grade }) {
       <ul>
         {missing.map((change) => (
           <li key={`${change.id} ${change.field}`}>
-            {change.table}, {change.id}: <code>{change.field}</code> should have become{" "}
-            <code>{String(change.to)}</code>
+            {change.table}, {change.id}:{" "}
+            {change.field === "id" ? (
+              "should have been added"
+            ) : (
+              <>
+                <code>{change.field}</code> should have become <code>{String(change.to)}</code>
+              </>
+            )}
           </li>
         ))}
       </ul>
@@ -27,9 +34,15 @@ export function GradeSection({ grade }: { grade: Grade }) {
       <ul>
         {unexpected.map((change) => (
           <li key={`${change.id} ${change.field}`}>
-            {change.table}, {change.id}: <code>{change.field}</code> went from{" "}
-            <code>{change.from === null ? "nothing" : String(change.from)}</code> to{" "}
-            <code>{change.to === null ? "nothing" : String(change.to)}</code>
+            {change.table}, {change.id}:{" "}
+            {change.field === "id" ? (
+              "was added"
+            ) : (
+              <>
+                <code>{change.field}</code> went from <code>{String(change.from ?? "nothing")}</code> to{" "}
+                <code>{String(change.to ?? "nothing")}</code>
+              </>
+            )}
           </li>
         ))}
       </ul>

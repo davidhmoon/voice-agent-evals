@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently --kill-others --names server,app \"npm:dev:server\" \"npm:dev:app\"",
-    "dev:server": "tsx watch --clear-screen=false --include \"calls/*.json\" --include \"situations/*.json\" server/index.ts",
+    "dev:server": "tsx watch --clear-screen=false --include \"calls/**/*.json\" --include \"situations/*.json\" server/index.ts",
     "dev:app": "vite web",
     "call": "tsx --env-file=.env server/run-call.ts",
+    "run": "tsx --env-file=.env server/run-all.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

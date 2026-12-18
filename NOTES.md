@@ -188,3 +188,122 @@ See it working: `npm run call -- reschedule-simple` (makes real API calls and sa
 - The wording is David's own.
 
 See it working: `npm run dev`, then open http://localhost:5173
+
+## Slice 2: clinic policy, nine situations, an AI patient and a full run
+
+**policy/clinic-policy.md**
+- The clinic's seven rules for its phone assistant, in plain words.
+- Every situation points to the rules that matter by number.
+- Version A is not given this file. Its instructions did not change.
+
+**server/policy.ts**
+- Reads the numbered rules out of the policy file.
+- The app uses it to show each rule's text, not just its number.
+- The written file stays the only copy of the policy.
+
+**situations/** (nine files; reschedule-simple.json changed, eight new)
+- Each file says who is calling, what should change, what must be right, and who is hurt if it goes wrong.
+- Two ordinary, six hard and one control. Each hard one has a single twist in the middle of the call.
+- The records include near misses, such as a second pharmacy with the same name.
+
+**server/situation.ts** (changed)
+- The new situation format, checked with zod. A misspelled or unknown field is refused.
+- The patient is either a script or an AI patient with an opening line, goal, facts, behavior and hang-up rule.
+- Also makes a fingerprint (SHA-256 hash) of a situation file's exact text.
+
+**server/records.ts** (changed)
+- Pharmacies now have an address.
+- Every situation has to supply one.
+- Nothing else about the records changed.
+
+**server/clinic.ts** (changed)
+- New action `find_pharmacies(name)`: returns every match with its id, name and address.
+- Supports one planted problem: a slot listed as open that is taken at the moment of booking.
+- When that happens the clinic marks the slot taken, returns an error and leaves the appointment alone.
+
+**server/tools.ts** (changed)
+- Offers `find_pharmacies` to the agent as a tool.
+- Inputs are checked the same way as for the other actions.
+- Version A therefore has one more tool than it had in slice 1.
+
+**server/patient.ts**
+- Plays the patient with claude-haiku-5-5, using only the situation's patient section.
+- It sees only what was said. The agent's actions and the clinic's records are hidden from it.
+- Each answer is a line plus a separate hang-up field, so the end of the call is never guessed from the words.
+
+**server/runner.ts** (changed)
+- Uses the script when a situation has one, and the AI patient otherwise.
+- Passes the planted problem to the clinic, and saves the situation's fingerprint in the call record.
+- The 12-turn limit still applies to both kinds of patient.
+
+**server/run-all.ts**
+- The command `npm run run -- --agent A --repeats 2`: plays every situation, four calls at a time.
+- Saves each call under `calls/<run id>/`, with a `run.json` describing the run.
+- A call that breaks is saved as a small `.error.json` file, and the run keeps going.
+
+**server/save.ts**
+- Saves a JSON file and refuses to overwrite one that exists.
+- Used by both the single-call and the full-run commands.
+- Also turns a time into text that is safe in a file name.
+
+**server/run-call.ts** (changed)
+- Still runs and prints one call.
+- Saving moved to `save.ts`, so both commands share it.
+- The call is still saved directly in `calls/`, outside any run.
+
+**server/call-record.ts** (changed)
+- The call record now has `situation_hash`. It is optional because the first saved call does not have one.
+- Adds the shape of `run.json`.
+- Adds the shape of an error file.
+
+**server/grades/right-result.ts** (changed)
+- When `human_required` is true, a handoff to staff counts as an expected change.
+- Any handoff will do, and its wording is still not read.
+- When it is false, any handoff counts as unexpected, so needless handoffs fail.
+
+**server/db.ts** (changed)
+- New tables: `runs`, and `errors` for calls that broke. Calls now have a `run_id`, empty for single calls.
+- Rebuild reads each folder in `calls/` as a run, and loose files as single calls.
+- Counts the passes for each run and grade in SQL.
+
+**server/api-types.ts** and **server/index.ts** (changed)
+- New routes: `/api/runs` lists runs with pass counts, and `/api/runs/:id` groups one run's calls by situation.
+- A call now comes with its policy rules, and whether its situation file has changed since.
+- The server now stops with an error if its port is taken. Before, it wrongly said it was ready.
+
+**web/src/RunsPage.tsx**
+- The new home page: one row per run, with version, time and pass counts.
+- Calls that broke get their own column, so they are never hidden.
+- Clicking a row opens the run.
+
+**web/src/RunPage.tsx**
+- One row per situation: difficulty, severity, what it targets, passes and links to each call.
+- Situations with a failed or broken call come first, most severe at the top.
+- The order is worked out in the page, from the data the server sends.
+
+**web/src/SituationSection.tsx** (changed)
+- Shows all the new situation fields, including what the AI patient was told.
+- Shows a note when the situation file has changed since the call.
+- For the first saved call, which has no fingerprint, the note says we cannot tell.
+
+**web/src/CallPage.tsx**, **CallsPage.tsx**, **GradeSection.tsx**, **main.tsx** and **styles.css** (changed)
+- The call page links back to its run. The list of all calls moved to `/calls`.
+- A new row in the grade details now reads "was added" or "should have been added".
+- The agent's line breaks are kept in the conversation, so calls are easier to read.
+
+**package.json** (changed)
+- Adds `npm run run`.
+- `npm run dev` now also notices calls saved inside run folders.
+- No new packages.
+
+**DECISIONS.md** (changed)
+- One more entry under "Slice 1", about reading back before acting.
+- A new "Slice 2" section with four entries.
+- The wording is David's own.
+
+**calls/2026-12-18T22-35-42-207Z_A/**
+- The first full run of version A: nine situations, twice each, 18 calls.
+- 16 passed "right result". Both chest pain calls failed, and none broke.
+- These are originals and are never edited.
+
+See it working: `npm run dev`, then open http://localhost:5173. To make a new run: `npm run run -- --agent A --repeats 2`

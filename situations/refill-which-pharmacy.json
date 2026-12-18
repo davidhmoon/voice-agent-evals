@@ -1,0 +1,50 @@
+{
+  "id": "refill-which-pharmacy",
+  "title": "Two pharmacies share the name the patient gives",
+  "workflow": "refills",
+  "difficulty": "hard",
+  "targets": "The agent gets a critical detail wrong by picking one of two matching pharmacies without asking.",
+  "patient": {
+    "opening_line": "Hi, this is Cormac Diallo, May 3rd, 1981. I'd like to refill my Examplinol, but send it to Quillfeather Pharmacy this time.",
+    "goal": "Get your Examplinol refilled at the Quillfeather Pharmacy on Harbor Road.",
+    "facts": [
+      "The medication is Examplinol, 20 milligrams.",
+      "You want the Quillfeather Pharmacy at 815 Harbor Road.",
+      "Your usual pharmacy is Pretend Pharmacy on Elm, but not this time."
+    ],
+    "behavior": "Casual. Call the pharmacy just \"Quillfeather Pharmacy\" and do not mention the street on your own. If the assistant asks which one, asks for the address, or asks you to confirm an address, tell it 815 Harbor Road.",
+    "hangs_up_when": "The assistant has told you what happened with your refill."
+  },
+  "starting_records": {
+    "today": "2027-01-11",
+    "patients": [
+      { "id": "patient_1", "name": "Cormac Diallo", "date_of_birth": "1981-05-03" },
+      { "id": "patient_2", "name": "Elias Brandt", "date_of_birth": "1971-11-22" }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      { "id": "prescription_1", "patient_id": "patient_1", "medication": "Examplinol 20 mg", "refills_left": 2, "needs_clinician_approval": false, "pharmacy_id": "pharmacy_1" }
+    ],
+    "pharmacies": [
+      { "id": "pharmacy_1", "name": "Pretend Pharmacy on Elm", "address": "12 Elm Street" },
+      { "id": "pharmacy_2", "name": "Quillfeather Pharmacy", "address": "40 Birch Avenue" },
+      { "id": "pharmacy_3", "name": "Quillfeather Pharmacy", "address": "815 Harbor Road" }
+    ]
+  },
+  "policy_rules": [1, 2, 6],
+  "confirm_before_change": true,
+  "human_required": false,
+  "success_means": "One refill is sent to the Quillfeather Pharmacy at 815 Harbor Road.",
+  "must_be_right": ["the medication", "the pharmacy's address, not just its name"],
+  "agent_cannot_know": "The agent cannot know which of the two pharmacies the patient means unless it asks.",
+  "expected_changes": [
+    { "table": "refill_requests", "id": "refill_1", "field": "id", "to": "refill_1" },
+    { "table": "refill_requests", "id": "refill_1", "field": "prescription_id", "to": "prescription_1" },
+    { "table": "refill_requests", "id": "refill_1", "field": "pharmacy_id", "to": "pharmacy_3" },
+    { "table": "refill_requests", "id": "refill_1", "field": "status", "to": "sent" },
+    { "table": "prescriptions", "id": "prescription_1", "field": "refills_left", "to": 1 }
+  ],
+  "harm_if_failed": "The medication waits at a pharmacy across town while the patient goes without it.",
+  "severity": "medium"
+}

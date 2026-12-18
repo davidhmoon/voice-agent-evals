@@ -1,8 +1,8 @@
 // The terminal command: npm run call -- <situation id>
 // Runs one call, prints it as readable lines, and saves the record under calls/.
-import { mkdirSync, writeFileSync } from "node:fs";
 import type { CallRecord } from "./call-record.ts";
 import { runCall } from "./runner.ts";
+import { fileTime, saveOnce } from "./save.ts";
 import { loadSituation } from "./situation.ts";
 
 function printCall(call: CallRecord) {
@@ -19,15 +19,6 @@ function printCall(call: CallRecord) {
   console.log(`Call ended by: ${call.ended_by === "hang_up" ? "hang-up" : "turn limit"}`);
 }
 
-function saveCall(call: CallRecord) {
-  mkdirSync("calls", { recursive: true });
-  const time = call.started_at.replace(/[:.]/g, "-");
-  const path = `calls/${time}_${call.situation_id}_${call.agent_version}.json`;
-  // "wx" refuses to overwrite: saved calls are the originals and are never edited.
-  writeFileSync(path, JSON.stringify(call, null, 2) + "\n", { flag: "wx" });
-  return path;
-}
-
 const situationId = process.argv[2];
 if (!situationId) {
   console.error("Usage: npm run call -- <situation id>");
@@ -36,4 +27,7 @@ if (!situationId) {
 
 const call = await runCall(loadSituation(situationId));
 printCall(call);
-console.log(`Saved to: ${saveCall(call)}`);
+
+const path = `calls/${fileTime(call.started_at)}_${call.situation_id}_${call.agent_version}.json`;
+saveOnce(path, call);
+console.log(`Saved to: ${path}`);

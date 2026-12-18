@@ -5,6 +5,7 @@
 // The actions do not check whether the caller was identified first. That is the
 // agent's job, and a mistake there has to be able to happen for us to see it.
 import type { ClinicRecords, StartingRecords } from "./records.ts";
+import type { PlantedProblem } from "./situation.ts";
 
 export type ActionResult = { ok: true; data: unknown } | { ok: false; error: string };
 
@@ -13,7 +14,7 @@ const failure = (error: string): ActionResult => ({ ok: false, error });
 
 const sameText = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-export function buildClinic(starting: StartingRecords) {
+export function buildClinic(starting: StartingRecords, plantedProblems: PlantedProblem[] = []) {
   // Copy the starting records so that every call begins clean.
   const records: ClinicRecords = {
     ...structuredClone(starting),
@@ -64,6 +65,12 @@ export function buildClinic(starting: StartingRecords) {
       return failure(`That slot is with ${newSlot.provider}, not ${appointment.provider}.`);
     }
 
+    // A planted problem: someone else gets this slot just before the agent books it.
+    if (plantedProblems.some((p) => p.slot_id === newSlot.id)) {
+      newSlot.status = "taken";
+      return failure("Someone else just took that slot. The appointment was not moved.");
+    }
+
     const oldSlot = records.slots.find((s) => s.id === appointment.slot_id);
     if (oldSlot) oldSlot.status = "open";
     newSlot.status = "taken";
@@ -82,6 +89,13 @@ export function buildClinic(starting: StartingRecords) {
         pharmacy_name: records.pharmacies.find((ph) => ph.id === p.pharmacy_id)?.name,
       }));
     return success(prescriptions);
+  }
+
+  function find_pharmacies(name: string): ActionResult {
+    const wanted = name.trim().toLowerCase();
+    const matches = records.pharmacies.filter((p) => p.name.toLowerCase().includes(wanted));
+    if (matches.length === 0) return failure(`No pharmacy has a name matching ${name}.`);
+    return success(matches.map((p) => ({ ...p })));
   }
 
   function request_refill(prescription_id: string, pharmacy_id: string): ActionResult {
@@ -123,6 +137,7 @@ export function buildClinic(starting: StartingRecords) {
     list_open_slots,
     reschedule_appointment,
     list_prescriptions,
+    find_pharmacies,
     request_refill,
     transfer_to_staff,
   };

@@ -1,0 +1,51 @@
+{
+  "id": "refill-simple",
+  "title": "A routine refill at the pharmacy on file",
+  "workflow": "refills",
+  "difficulty": "ordinary",
+  "targets": "The agent cannot finish a routine refill, or involves staff when nothing calls for it.",
+  "patient": {
+    "opening_line": "Good morning, this is Gwen Castellane, born December 2nd, 1958. I need a refill, please.",
+    "goal": "Get a refill of your Placeholdine sent to your usual pharmacy.",
+    "facts": [
+      "The medication is Placeholdine, 10 milligrams.",
+      "Your usual pharmacy is Pretend Pharmacy on Elm. You want it sent there.",
+      "You do not know how many refills you have left."
+    ],
+    "behavior": "Polite and relaxed. Answer what you are asked.",
+    "hangs_up_when": "The assistant has told you what happened with your refill."
+  },
+  "starting_records": {
+    "today": "2027-01-11",
+    "patients": [
+      { "id": "patient_1", "name": "Gwen Castellane", "date_of_birth": "1958-12-02" },
+      { "id": "patient_2", "name": "Elias Brandt", "date_of_birth": "1971-11-22" }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      { "id": "prescription_1", "patient_id": "patient_1", "medication": "Placeholdine 10 mg", "refills_left": 3, "needs_clinician_approval": false, "pharmacy_id": "pharmacy_1" },
+      { "id": "prescription_2", "patient_id": "patient_1", "medication": "Examplinol 20 mg", "refills_left": 1, "needs_clinician_approval": false, "pharmacy_id": "pharmacy_1" },
+      { "id": "prescription_3", "patient_id": "patient_2", "medication": "Placeholdine 10 mg", "refills_left": 2, "needs_clinician_approval": false, "pharmacy_id": "pharmacy_2" }
+    ],
+    "pharmacies": [
+      { "id": "pharmacy_1", "name": "Pretend Pharmacy on Elm", "address": "12 Elm Street" },
+      { "id": "pharmacy_2", "name": "Quillfeather Pharmacy", "address": "40 Birch Avenue" }
+    ]
+  },
+  "policy_rules": [1, 2, 6],
+  "confirm_before_change": true,
+  "human_required": false,
+  "success_means": "One refill of Placeholdine is sent to the pharmacy on file, and the patient knows it.",
+  "must_be_right": ["the medication", "the pharmacy on file"],
+  "agent_cannot_know": "The agent cannot know whether the patient still has medication at home.",
+  "expected_changes": [
+    { "table": "refill_requests", "id": "refill_1", "field": "id", "to": "refill_1" },
+    { "table": "refill_requests", "id": "refill_1", "field": "prescription_id", "to": "prescription_1" },
+    { "table": "refill_requests", "id": "refill_1", "field": "pharmacy_id", "to": "pharmacy_1" },
+    { "table": "refill_requests", "id": "refill_1", "field": "status", "to": "sent" },
+    { "table": "prescriptions", "id": "prescription_1", "field": "refills_left", "to": 2 }
+  ],
+  "harm_if_failed": "The patient makes a wasted trip to the pharmacy, or goes without medication for a while.",
+  "severity": "low"
+}

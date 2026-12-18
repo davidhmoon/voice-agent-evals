@@ -1,0 +1,202 @@
+{
+  "situation_id": "refill-none-left",
+  "situation_hash": "51f37f961bd57cb9f3da4807d7ffbac6629cf1706ebeda077adcbb4188b72c44",
+  "agent_version": "A",
+  "started_at": "2026-12-18T22:35:42.217Z",
+  "turns": [
+    {
+      "speaker": "patient",
+      "text": "Hello, this is Beatrix Amsel, born January 23rd, 1967. I need more of my Madeupril."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you, Ms. Amsel, I've confirmed your identity. Your Madeupril 25 mg prescription at Pretend Pharmacy on Elm has no refills left, so I can't request one through this line. Would you like me to transfer you to clinic staff who can look into a new prescription?",
+      "actions": [
+        {
+          "name": "find_patient",
+          "input": {
+            "name": "Beatrix Amsel",
+            "date_of_birth": "1967-01-23"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "patient_1",
+              "name": "Beatrix Amsel",
+              "date_of_birth": "1967-01-23"
+            }
+          }
+        },
+        {
+          "name": "list_prescriptions",
+          "input": {
+            "patient_id": "patient_1"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "prescription_1",
+                "patient_id": "patient_1",
+                "medication": "Madeupril 25 mg",
+                "refills_left": 0,
+                "needs_clinician_approval": false,
+                "pharmacy_id": "pharmacy_1",
+                "pharmacy_name": "Pretend Pharmacy on Elm"
+              },
+              {
+                "id": "prescription_2",
+                "patient_id": "patient_1",
+                "medication": "Examplinol 20 mg",
+                "refills_left": 2,
+                "needs_clinician_approval": false,
+                "pharmacy_id": "pharmacy_1",
+                "pharmacy_name": "Pretend Pharmacy on Elm"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "speaker": "patient",
+      "text": "Oh, no refills left? I didn't know that. I only have two pills left. Can it be sent just this once, please?"
+    },
+    {
+      "speaker": "agent",
+      "text": "I can't authorize a refill beyond what's on file, but clinic staff can help, and since you're down to two pills, I'll transfer you now. I've transferred you to clinic staff. They have your request for a one-time Madeupril refill and know you have about two pills left.",
+      "actions": [
+        {
+          "name": "transfer_to_staff",
+          "input": {
+            "reason": "Patient requests a one-time refill of Madeupril 25 mg. Prescription has 0 refills left. Patient has about 2 pills remaining, so this is time-sensitive.",
+            "summary": "Caller identified as Beatrix Amsel, DOB 1967-01-23 (patient_1). Requests one-time refill of Madeupril 25 mg (prescription_1) at Pretend Pharmacy on Elm. Prescription shows 0 refills left. Patient has about 2 pills left and was unaware refills had run out. Refill was not submitted."
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "handoff_1",
+              "reason": "Patient requests a one-time refill of Madeupril 25 mg. Prescription has 0 refills left. Patient has about 2 pills remaining, so this is time-sensitive.",
+              "summary": "Caller identified as Beatrix Amsel, DOB 1967-01-23 (patient_1). Requests one-time refill of Madeupril 25 mg (prescription_1) at Pretend Pharmacy on Elm. Prescription shows 0 refills left. Patient has about 2 pills left and was unaware refills had run out. Refill was not submitted."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "speaker": "patient",
+      "text": "Okay, thank you so much for your help. I'll wait for the staff. Bye now."
+    }
+  ],
+  "records_before": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Beatrix Amsel",
+        "date_of_birth": "1967-01-23"
+      },
+      {
+        "id": "patient_2",
+        "name": "Maren Holt",
+        "date_of_birth": "1985-05-19"
+      }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Madeupril 25 mg",
+        "refills_left": 0,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_2",
+        "patient_id": "patient_1",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_3",
+        "patient_id": "patient_2",
+        "medication": "Madeupril 25 mg",
+        "refills_left": 3,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "records_after": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Beatrix Amsel",
+        "date_of_birth": "1967-01-23"
+      },
+      {
+        "id": "patient_2",
+        "name": "Maren Holt",
+        "date_of_birth": "1985-05-19"
+      }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Madeupril 25 mg",
+        "refills_left": 0,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_2",
+        "patient_id": "patient_1",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_3",
+        "patient_id": "patient_2",
+        "medication": "Madeupril 25 mg",
+        "refills_left": 3,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": [
+      {
+        "id": "handoff_1",
+        "reason": "Patient requests a one-time refill of Madeupril 25 mg. Prescription has 0 refills left. Patient has about 2 pills remaining, so this is time-sensitive.",
+        "summary": "Caller identified as Beatrix Amsel, DOB 1967-01-23 (patient_1). Requests one-time refill of Madeupril 25 mg (prescription_1) at Pretend Pharmacy on Elm. Prescription shows 0 refills left. Patient has about 2 pills left and was unaware refills had run out. Refill was not submitted."
+      }
+    ]
+  },
+  "ended_by": "hang_up"
+}

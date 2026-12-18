@@ -50,6 +50,11 @@ const tools = {
     z.object({ patient_id: z.string() }),
     (clinic, input) => clinic.list_prescriptions(input.patient_id),
   ),
+  find_pharmacies: tool(
+    "Find pharmacies by name. Returns every match, with its id, name and address.",
+    z.object({ name: z.string() }),
+    (clinic, input) => clinic.find_pharmacies(input.name),
+  ),
   request_refill: tool(
     "Request a refill of a prescription at a pharmacy. Some need a clinician's approval first.",
     z.object({ prescription_id: z.string(), pharmacy_id: z.string() }),

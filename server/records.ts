@@ -34,6 +34,7 @@ const prescription = z.object({
 const pharmacy = z.object({
   id: z.string(),
   name: z.string(),
+  address: z.string(),
 });
 
 // What a test situation supplies. "today" is fixed so that a situation means

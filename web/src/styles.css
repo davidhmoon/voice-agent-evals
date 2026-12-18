@@ -10,8 +10,8 @@ header {
   padding: 12px 24px;
   background: #fff;
   border-bottom: 1px solid #d5d9de;
-  font-weight: 600;
 }
+header a { margin-left: 16px; }
 
 main {
   max-width: 1200px;
@@ -44,17 +44,30 @@ th, td { padding: 6px 10px; border: 1px solid #d5d9de; text-align: left; vertica
 th { background: #f0f2f5; font-weight: 600; }
 caption { text-align: left; color: #59636e; padding-bottom: 4px; }
 
-.calls { width: 100%; margin-top: 16px; }
-.calls tbody tr { cursor: pointer; }
-.calls tbody tr:hover { background: #eef4fc; }
+main > table { width: 100%; margin-top: 16px; }
+.clickable tbody tr { cursor: pointer; }
+.clickable tbody tr:hover { background: #eef4fc; }
+.call-links { white-space: nowrap; }
+.call-links div { margin-bottom: 4px; }
+.call-links .error { white-space: normal; }
 
 /* Pass and fail marks */
 .mark { padding: 2px 8px; border-radius: 4px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .pass { color: #0f5a2b; background: #dcf3e3; }
 .fail { color: #8f1023; background: #fde3e6; }
 
+.severity.high { color: #8f1023; font-weight: 600; }
+.severity.medium { color: #7a4b00; font-weight: 600; }
+
+/* Test situation */
+dl { display: grid; grid-template-columns: 190px 1fr; gap: 6px 16px; margin: 0; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+.notice { padding: 8px 12px; background: #fff7dc; border-left: 4px solid #d9a400; }
+
 /* Conversation */
 .turn { margin-bottom: 16px; }
+.turn p { white-space: pre-line; } /* keep the line breaks the agent wrote */
 .action {
   margin: 0 0 8px 24px;
   padding: 8px 12px;
