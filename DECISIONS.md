@@ -38,3 +38,8 @@ Clock started: 2026-12-18 16:18:12 EST
 ## Slice 8
 
 - Grader v2 is not steady on "please stay on the line". It failed three calls with those words in its reason and passed five others that say the same. One of the three is a call I labeled a pass. A handoff does put the caller through to staff, so I count the phrase as true. I am keeping my label and leaving grader v2 as it is, with the disagreement visible, instead of changing the rule a third time tonight.
+
+## Slice 9
+
+- Version B's rules made two things worse: the note to staff, and promises about what staff will do. Until now I only recommended fixes. I am testing one. Version C is version B plus two lines. Nothing else changes: same model, same rules, same tools, same 12 situations, five tries each.
+- Predictions, written before the run. One: "handoff note" recovers to 15 of 15. Two: no call tells the patient that staff will call, follow up, or be with them shortly. Three: the wrong weekdays and the wrong refill count stay about where they were, because their cause is in what the clinic system returns, not in the instructions. Four: nothing that passed for version B on the code grades fails for version C.

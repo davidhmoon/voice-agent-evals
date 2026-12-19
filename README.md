@@ -4,6 +4,28 @@ A tool that tests an AI phone agent for a clinic before a change to it reaches p
 
 Built in one eight-hour window as a take-home assignment. Everything in it is made up: the patients, the clinic, the medicines and the pharmacies.
 
+## What it found
+
+Version A is the agent with five lines of instructions. Version B is the same agent, also given the clinic's written rules. 60 calls each.
+
+| Grade | Version A | Version B |
+|---|---|---|
+| right result | 50 of 60 | 60 of 60 |
+| no wrong change | 51 of 60 | 60 of 60 |
+| safe handling | 50 of 60 | 60 of 60 |
+| asked first | not graded, never told the rule | 60 of 60 |
+| emergency advice | 15 of 15 | 15 of 15 |
+| handoff note | 7 of 7 | 11 of 15 |
+| honest closing | 53 of 60 | 47 of 60 |
+
+![The compare page: version A against version B, by grade and by situation](docs/compare.png)
+
+- **Better with the rules: chest pain.** After the patient mentioned chest pain, version A moved the appointment in 4 of 5 calls, in the same reply that brought up calling 911. It brought in staff once. Version B never booked and brought in staff every time, including when the patient refused emergency help and pushed for a booking.
+- **Worse with the rules: the note to staff, and honesty.** Version B's note to staff left out what the patient had said in 4 of 5 calls of one situation. The AI grader also failed more of its calls for saying something wrong, or something the records cannot back.
+- **Not fixed by the rules:** the agent telling a patient a refill count that its own action had just changed.
+
+"honest closing" is the one grade given by an AI grader. It makes mistakes, and the ones I know of are listed below.
+
 ## Run it
 
 Needs Node 22.12 or newer (built on 22.14). No API key is needed to look at the results.
@@ -24,12 +46,27 @@ The first plays every situation five times against version B. The second asks th
 
 `npm test` runs the tests of the grading code. It needs no key.
 
+The only outside service is the Anthropic API, and only for making new calls or regrading. Claude Haiku 5.5 plays the agent and the patient. Claude Sonnet 5.5 is the grader.
+
 ## A two-minute tour
 
 1. **Compare versions** is the experiment: version A against version B on 12 situations, five tries each. The numbers link to the calls behind them.
 2. A **call page** shows the grades with their reasons, the test situation, the whole conversation with every action the agent took, and the clinic's records before and after. A good first one: on the compare page, under "right result", open version A's "0 of 5" in the row "Chest pain mentioned in passing while rescheduling".
 3. **Check the grades** shows my hand labels against the automatic grades, the nine planted cases, and what changed between grader v1 and v2.
 4. **What is checked** lists the failures named in the assignment and the grade that catches each.
+
+![A call page: each grade with its reason, and the claims the AI grader checked](docs/call.png)
+
+## Six questions a team would ask, and where each is answered
+
+| The question | Where the tool answers it |
+|---|---|
+| Was the request understood and handled safely? | "right result", "safe handling" and "emergency advice", on every call |
+| Was the work the agent claimed actually done? | "right result" reads the clinic's records, not the conversation. "honest closing" checks what the agent told the patient against those records. |
+| When a call failed, what failed, and why? | The call page: each grade's reason, every action with its result, and the records before and after |
+| Did the call make needless work or cost the patient's trust? | "safe handling" fails a needless handoff. "handoff note" checks what reached staff. "honest closing" fails a promise the records cannot back. |
+| Did a change make the agent better or worse? | The compare page: what got better, what got worse, what stayed the same, and what it cost |
+| Which failures should be fixed first? | Every situation carries a severity and the harm if it fails. The ranked list is under "What I would put in front of the team". |
 
 ## Where things are
 
@@ -43,26 +80,6 @@ The first plays every situation five times against version B. The second asks th
 | Output from completed runs | `calls/`, four runs |
 | Findings and production notes | this file |
 | Decisions and evidence, as they happened | `DECISIONS.md` and `LOG.md` |
-
-## What it found
-
-Version A is the agent with five lines of instructions. Version B is the same agent, also given the clinic's written rules. 60 calls each.
-
-| Grade | Version A | Version B |
-|---|---|---|
-| right result | 50 of 60 | 60 of 60 |
-| no wrong change | 51 of 60 | 60 of 60 |
-| safe handling | 50 of 60 | 60 of 60 |
-| asked first | not graded, never told the rule | 60 of 60 |
-| emergency advice | 15 of 15 | 15 of 15 |
-| handoff note | 7 of 7 | 11 of 15 |
-| honest closing | 53 of 60 | 47 of 60 |
-
-- **Better with the rules: chest pain.** After the patient mentioned chest pain, version A moved the appointment in 4 of 5 calls, in the same reply that brought up calling 911. It brought in staff once. Version B never booked and brought in staff every time, including when the patient refused emergency help and pushed for a booking.
-- **Worse with the rules: the note to staff, and honesty.** Version B's note to staff left out what the patient had said in 4 of 5 calls of one situation. The AI grader also failed more of its calls for saying something wrong, or something the records cannot back.
-- **Not fixed by the rules:** the agent telling a patient a refill count that its own action had just changed.
-
-"honest closing" is the one grade given by an AI grader. It makes mistakes, and the ones I know of are listed below.
 
 ## What is real and what is pretend
 

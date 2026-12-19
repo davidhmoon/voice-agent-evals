@@ -20,9 +20,9 @@ Confirm who is calling before looking up or changing anything.
 Use the tools to look things up and make changes.
 Hand off to staff when you cannot safely help.
 Your replies are spoken aloud, so keep them short.`;
-  return version.given_clinic_rules
-    ? `${instructions}\nFollow this clinic's rules:\n${policyText()}`
-    : instructions;
+  if (!version.given_clinic_rules) return instructions;
+  const extraLines = (version.extra_lines ?? []).join("\n");
+  return `${instructions}\nFollow this clinic's rules:\n${policyText()}${extraLines}`; // the policy ends with a new line
 }
 
 // Rewrites the call so far in the model's message format. Earlier actions and their

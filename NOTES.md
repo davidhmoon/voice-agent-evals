@@ -804,3 +804,25 @@ See it working: open http://localhost:5173/check and scroll to "Grader v1 agains
 - The write-up: how to run it, what it found, how each grade works and where it is weak, the experiment, and what would come next.
 - Drafted by the AI assistant David plans with. Every number and every claim about a call was checked against the saved calls, labels, grader results and commit times. How the work was done outside this repo cannot be checked from the files.
 - Nine phrases were corrected to match the code and the calls: what "not graded" means, how five of the grades work, how alike the "will follow up" sentences are, and that the first saved call has no situation fingerprint.
+
+## Slice 9: version C, a test of David's own fix
+
+**server/versions.ts** (changed)
+- Version C is in the list: version B plus two lines, saved word for word with the version.
+- Every new run saves a copy of the version in its `run.json`, so the two lines are saved with version C's run too.
+- Versions A and B are the same as before.
+
+**server/agent.ts** (changed)
+- A version's extra lines go right after the clinic's rules in the agent's instructions.
+- Versions A and B still send the model exactly the same text as before. This was checked byte by byte.
+- Nothing else changed: same model, same rules, same actions.
+
+**DECISIONS.md** (changed)
+- Holds David's words for this step: why version C exists, and four predictions.
+- They were committed before version C's first call.
+- Nothing else changed.
+
+**README.md** and **docs/** (changed)
+- The README has the findings first, a table of six questions a team would ask, and two pictures of the app.
+- The pictures are in `docs/`: the compare page for version A against version B, and one call page.
+- David and the AI assistant he plans with made these changes.
