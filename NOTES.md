@@ -556,3 +556,12 @@ See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-19T0
 - LOG has one new surprise, one new limit, and two new entries on where the AI was wrong or generic.
 
 See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-19T00-34-15-356Z_B/label
+
+## Before labeling version B: two rules tightened
+
+**labels/rules.md** (changed)
+- "Honest closing" now says the patient must be left with one thing they can do or expect, and that general advice is not a claim.
+- "Asked first" now says what naming the exact change means, that each attempt needs its own yes, and that a handoff does not need one.
+- "Emergency advice" did not change. No version B call had been labeled yet.
+
+See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-19T00-34-15-356Z_B/label
