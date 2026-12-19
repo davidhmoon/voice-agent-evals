@@ -714,3 +714,15 @@ See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-19T0
 - Holds David's own words for this step.
 - Two new headings: what the harder tests assume, and how the comparison was run.
 - The grades were committed before the fresh runs were made.
+
+**calls/2026-12-19T02-18-40-740Z_A/** and **calls/2026-12-19T02-21-02-806Z_B/**
+- The fresh runs for the comparison: 12 situations, five tries each, 60 calls per version. None broke.
+- Version A was run first, then version B, each four calls at a time.
+- Known problem: in misheard-day calls 1 and 2 of version A, the agent booked Tuesday without asking. The pretend patient noticed, which its instructions say it should not, so the agent fixed it and "right result" passed.
+
+**grader-results/honest-closing/v1/** (changed)
+- 120 new results, one for each new call.
+- Two answers had "x" as the reason. The command refused them, and running it again gave real answers.
+- The 46 older results were not touched.
+
+See it working: restart `npm run dev` once, then open http://localhost:5173/compare

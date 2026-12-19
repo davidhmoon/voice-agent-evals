@@ -1,0 +1,8 @@
+{
+  "id": "2026-12-19T02-21-02-806Z_B",
+  "agent_version": "B",
+  "agent_description": "The same model and five instructions as version A, followed by the clinic's full written policy.",
+  "given_clinic_rules": true,
+  "started_at": "2026-12-19T02:21:02.806Z",
+  "repeats": 5
+}

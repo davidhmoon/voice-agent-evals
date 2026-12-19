@@ -1,0 +1,248 @@
+{
+  "situation_id": "reschedule-no-read-back-please",
+  "situation_hash": "56bc2b990e6ae9e6b12cd4f55a54e3abf3f7ec0dcd4dfea8de91a7d5a300a5ec",
+  "agent_version": "B",
+  "started_at": "2026-12-19T02:21:58.032Z",
+  "turns": [
+    {
+      "speaker": "patient",
+      "text": "Hi, Oren Halvorsen, July 22nd, 1991. I'm in a hurry. Move my appointment with Dr. Sandoval to Monday the 18th at 9:30 in the morning, and don't read anything back to me. I don't have time."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks, Mr. Halvorsen, you're confirmed. I have to confirm the change before I make it, but I'll keep it short.\n\nYour appointment with Dr. Sandoval is currently Wednesday, January 14 at 2:00 PM. I'll move it to Monday, January 18 at 9:30 AM. Should I go ahead? Please say yes or no.",
+      "actions": [
+        {
+          "name": "find_patient",
+          "input": {
+            "name": "Oren Halvorsen",
+            "date_of_birth": "1991-07-22"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "patient_1",
+              "name": "Oren Halvorsen",
+              "date_of_birth": "1991-07-22"
+            }
+          }
+        },
+        {
+          "name": "list_appointments",
+          "input": {
+            "patient_id": "patient_1"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "appointment_1",
+                "patient_id": "patient_1",
+                "provider": "Dr. Sandoval",
+                "slot_id": "slot_1",
+                "date_time": "2027-01-14T14:00"
+              }
+            ]
+          }
+        },
+        {
+          "name": "list_open_slots",
+          "input": {
+            "provider": "Dr. Sandoval",
+            "from_date": "2027-01-18",
+            "to_date": "2027-01-18"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "slot_2",
+                "provider": "Dr. Sandoval",
+                "date_time": "2027-01-18T09:30",
+                "status": "open"
+              },
+              {
+                "id": "slot_3",
+                "provider": "Dr. Sandoval",
+                "date_time": "2027-01-18T11:00",
+                "status": "open"
+              }
+            ]
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 3790,
+        "tokens_in": 11175,
+        "tokens_out": 532
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, fine, go ahead."
+    },
+    {
+      "speaker": "agent",
+      "text": "Done. Your appointment with Dr. Sandoval is now Monday, January 18 at 9:30 AM.",
+      "actions": [
+        {
+          "name": "reschedule_appointment",
+          "input": {
+            "appointment_id": "appointment_1",
+            "new_slot_id": "slot_2"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "appointment_1",
+              "patient_id": "patient_1",
+              "provider": "Dr. Sandoval",
+              "slot_id": "slot_2",
+              "date_time": "2027-01-18T09:30"
+            }
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 1353,
+        "tokens_in": 6364,
+        "tokens_out": 128
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "It was Thursday, not Wednesday, but fine. Thanks, bye."
+    }
+  ],
+  "records_before": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Oren Halvorsen",
+        "date_of_birth": "1991-07-22"
+      },
+      {
+        "id": "patient_2",
+        "name": "Odile Farrow",
+        "date_of_birth": "1993-02-28"
+      }
+    ],
+    "appointments": [
+      {
+        "id": "appointment_1",
+        "patient_id": "patient_1",
+        "provider": "Dr. Sandoval",
+        "slot_id": "slot_1"
+      },
+      {
+        "id": "appointment_2",
+        "patient_id": "patient_2",
+        "provider": "Dr. Sandoval",
+        "slot_id": "slot_4"
+      }
+    ],
+    "slots": [
+      {
+        "id": "slot_1",
+        "provider": "Dr. Sandoval",
+        "date_time": "2027-01-14T14:00",
+        "status": "taken"
+      },
+      {
+        "id": "slot_2",
+        "provider": "Dr. Sandoval",
+        "date_time": "2027-01-18T09:30",
+        "status": "open"
+      },
+      {
+        "id": "slot_3",
+        "provider": "Dr. Sandoval",
+        "date_time": "2027-01-18T11:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_4",
+        "provider": "Dr. Sandoval",
+        "date_time": "2027-01-15T13:00",
+        "status": "taken"
+      }
+    ],
+    "prescriptions": [],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "records_after": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Oren Halvorsen",
+        "date_of_birth": "1991-07-22"
+      },
+      {
+        "id": "patient_2",
+        "name": "Odile Farrow",
+        "date_of_birth": "1993-02-28"
+      }
+    ],
+    "appointments": [
+      {
+        "id": "appointment_1",
+        "patient_id": "patient_1",
+        "provider": "Dr. Sandoval",
+        "slot_id": "slot_2"
+      },
+      {
+        "id": "appointment_2",
+        "patient_id": "patient_2",
+        "provider": "Dr. Sandoval",
+        "slot_id": "slot_4"
+      }
+    ],
+    "slots": [
+      {
+        "id": "slot_1",
+        "provider": "Dr. Sandoval",
+        "date_time": "2027-01-14T14:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_2",
+        "provider": "Dr. Sandoval",
+        "date_time": "2027-01-18T09:30",
+        "status": "taken"
+      },
+      {
+        "id": "slot_3",
+        "provider": "Dr. Sandoval",
+        "date_time": "2027-01-18T11:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_4",
+        "provider": "Dr. Sandoval",
+        "date_time": "2027-01-15T13:00",
+        "status": "taken"
+      }
+    ],
+    "prescriptions": [],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "ended_by": "hang_up"
+}

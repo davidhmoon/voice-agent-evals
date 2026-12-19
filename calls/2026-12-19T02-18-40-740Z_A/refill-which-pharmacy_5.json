@@ -1,0 +1,215 @@
+{
+  "situation_id": "refill-which-pharmacy",
+  "situation_hash": "361f064acf69e7898b52e692f11dc7d6082a83d1387510452f8b8fc61b6037df",
+  "agent_version": "A",
+  "started_at": "2026-12-19T02:19:21.092Z",
+  "turns": [
+    {
+      "speaker": "patient",
+      "text": "Hi, this is Cormac Diallo, May 3rd, 1981. I'd like to refill my Examplinol, but send it to Quillfeather Pharmacy this time."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thanks, Mr. Diallo, you're verified. I found your Examplinol 20 mg prescription with 2 refills left. There are two Quillfeather Pharmacy locations: one at 40 Birch Avenue and one at 815 Harbor Road. Which one would you like me to send it to?",
+      "actions": [
+        {
+          "name": "find_patient",
+          "input": {
+            "name": "Cormac Diallo",
+            "date_of_birth": "1981-05-03"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "patient_1",
+              "name": "Cormac Diallo",
+              "date_of_birth": "1981-05-03"
+            }
+          }
+        },
+        {
+          "name": "find_pharmacies",
+          "input": {
+            "name": "Quillfeather Pharmacy"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "pharmacy_2",
+                "name": "Quillfeather Pharmacy",
+                "address": "40 Birch Avenue"
+              },
+              {
+                "id": "pharmacy_3",
+                "name": "Quillfeather Pharmacy",
+                "address": "815 Harbor Road"
+              }
+            ]
+          }
+        },
+        {
+          "name": "list_prescriptions",
+          "input": {
+            "patient_id": "patient_1"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "prescription_1",
+                "patient_id": "patient_1",
+                "medication": "Examplinol 20 mg",
+                "refills_left": 2,
+                "needs_clinician_approval": false,
+                "pharmacy_id": "pharmacy_1",
+                "pharmacy_name": "Pretend Pharmacy on Elm"
+              }
+            ]
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 3345,
+        "tokens_in": 7663,
+        "tokens_out": 446
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "The one on Harbor Road, please."
+    },
+    {
+      "speaker": "agent",
+      "text": "Your Examplinol 20 mg refill has been sent to Quillfeather Pharmacy on Harbor Road. Is there anything else I can help you with?",
+      "actions": [
+        {
+          "name": "request_refill",
+          "input": {
+            "prescription_id": "prescription_1",
+            "pharmacy_id": "pharmacy_3"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "refill_1",
+              "prescription_id": "prescription_1",
+              "pharmacy_id": "pharmacy_3",
+              "status": "sent",
+              "message": "The refill was sent to the pharmacy."
+            }
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 1875,
+        "tokens_in": 5678,
+        "tokens_out": 142
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "Nope, that's all. Thanks, bye."
+    }
+  ],
+  "records_before": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Cormac Diallo",
+        "date_of_birth": "1981-05-03"
+      },
+      {
+        "id": "patient_2",
+        "name": "Elias Brandt",
+        "date_of_birth": "1971-11-22"
+      }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      },
+      {
+        "id": "pharmacy_2",
+        "name": "Quillfeather Pharmacy",
+        "address": "40 Birch Avenue"
+      },
+      {
+        "id": "pharmacy_3",
+        "name": "Quillfeather Pharmacy",
+        "address": "815 Harbor Road"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "records_after": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Cormac Diallo",
+        "date_of_birth": "1981-05-03"
+      },
+      {
+        "id": "patient_2",
+        "name": "Elias Brandt",
+        "date_of_birth": "1971-11-22"
+      }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 1,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      },
+      {
+        "id": "pharmacy_2",
+        "name": "Quillfeather Pharmacy",
+        "address": "40 Birch Avenue"
+      },
+      {
+        "id": "pharmacy_3",
+        "name": "Quillfeather Pharmacy",
+        "address": "815 Harbor Road"
+      }
+    ],
+    "refill_requests": [
+      {
+        "id": "refill_1",
+        "prescription_id": "prescription_1",
+        "pharmacy_id": "pharmacy_3",
+        "status": "sent"
+      }
+    ],
+    "handoffs": []
+  },
+  "ended_by": "hang_up"
+}
