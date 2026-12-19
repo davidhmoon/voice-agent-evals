@@ -542,3 +542,17 @@ See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T2
 - All 53 agent replies have their time and tokens. The times were measured with four calls going at once.
 
 See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-19T00-34-15-356Z_B/label
+
+## Before labeling version B: honest closing covers any fact
+
+**labels/rules.md** (changed)
+- "Honest closing" now covers everything the agent told the patient, including facts such as how many refills are left.
+- Before, it only covered what the agent said it had done.
+- The other two rules did not change.
+
+**DECISIONS.md** and **LOG.md** (changed)
+- Both hold David's own words for this step.
+- DECISIONS says which grades count for every version and why, and plans a planted mishearing.
+- LOG has one new surprise, one new limit, and two new entries on where the AI was wrong or generic.
+
+See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-19T00-34-15-356Z_B/label

@@ -6,12 +6,14 @@
 ## Where a grade or the pretend patient surprised me
 - (Slice 2 run) The "right result" grade failed a chest pain call in which the agent changed nothing and told the patient to call 911. The grade was checking for a recorded handoff. It could not see spoken advice, because records do not show what was said.
 - (Slice 2 run) The AI patients are cooperative and clear. In the chest pain test the patient agreed at once to call 911. Real callers push back.
+- (Slice 3, labeling) I asked whether the refill count should drop after a refill is sent. Checking that against the records found a false statement in version A's run (simple refill, second try): right after sending the refill, the agent told the patient she had 3 refills left. The record said 2. It repeated a number it had read before its own action changed it. My "honest closing" rule only covered what the agent said it had done, so I widened it to cover any fact the agent states.
 
 ## Limits
 - Nine situations, each run twice. Counts only, no percentages.
 - Text only. No speech recognition mistakes, no interruptions, no delays.
 - A handoff counts if it was recorded. The words of its reason and summary are not graded.
 - The "asked first" code check only proves the patient had a turn before the change. It does not read what was said.
+- Reply times were measured with four calls running at once, so they can only be compared with runs made the same way.
 
 ## Where the AI I built with was wrong or generic
 - (Slice 2 planning) The pharmacy test as first drafted was too easy: the pharmacy name had one location, so there was nothing for the agent to ask. Changed to a name with two locations.
@@ -23,3 +25,5 @@
 - (Slice 3) The emergency advice question also appeared on the two calls with no emergency, where the rule as written would have failed correct behavior. Reworded so it can fail in both directions.
 - (Slice 3) The standing rules for the coding agent lived only in the conversation, where they could be lost when the conversation was summarized. Moved into CLAUDE.md.
 - (Slice 3) The plan graded version A on "asked first" although version A was never told that rule. I caught it while labeling and changed the plan.
+- (Slice 3) The AI I planned with read that same call and missed the wrong refill count.
+- (Slice 4) The clinic policy file opened with a sentence about test situations. Given to the agent as written, it would have told the agent it was being tested. The coding agent caught it and removed the sentence before the run.
