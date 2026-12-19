@@ -1,7 +1,9 @@
 // The web server: rebuilds the database from the saved files, then answers the app's
-// requests. It never talks to the AI, so it does not need the API key.
+// requests. It never talks to the AI, so it does not need the API key. The AI grades it
+// shows were saved earlier by npm run grade.
 import express from "express";
 import type { CallDetail, LabelingDetail, RunDetail } from "./api-types.ts";
+import { checkGrades } from "./check.ts";
 import { countPasses, getCall, getErrors, getGrades, getRun, listCalls, listRuns, putLabel, versionOf } from "./db.ts";
 import { GRADES } from "./grades/index.ts";
 import { listChanges } from "./grades/list-changes.ts";
@@ -96,6 +98,10 @@ app.get("/api/calls/:id", (req, res) => {
     grades: getGrades(req.params.id, situation, version.given_clinic_rules),
   };
   res.json(detail);
+});
+
+app.get("/api/check", (_req, res) => {
+  res.json(checkGrades());
 });
 
 // Saves one label, or replaces it. The file is written first, because it is the original.

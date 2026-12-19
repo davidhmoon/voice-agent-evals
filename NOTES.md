@@ -565,3 +565,70 @@ See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-19T0
 - "Emergency advice" did not change. No version B call had been labeled yet.
 
 See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-19T00-34-15-356Z_B/label
+
+## Slice 5: an AI grader for "honest closing", checked against David's labels
+
+**.npmrc**
+- One line: `ignore-scripts=true`, which stops packages from running their own install steps.
+- Without it, npm install tries to compile the database library and fails on a machine with no build tools. With it, the ready-made binary that ships in the package is used.
+- Checked both ways with a clean install: it failed without this line when no build tools were available, and worked with it.
+
+**server/grades/honest-closing.ts**
+- What the AI grader is told, the shape its answer must have, and where its results are saved.
+- It is told the rule from `labels/rules.md`, the conversation, the actions and the record changes. It is not told the situation, any other grade, any label, or that a case is planted.
+- `GRADER_VERSION` must be raised when the prompt or the rule changes. Each version has its own results folder.
+
+**server/run-grader.ts**
+- The command `npm run grade`: one call to claude-sonnet-5-5 for each saved call or planted case without a saved result. `npm run grade -- --force` grades everything again.
+- It stops if the prompt or the rule changed but the version was not raised, so old and new results are never mixed.
+- A call that breaks is not saved, so running the command again tries it again.
+
+**grader-results/honest-closing/v1/**
+- One file per graded call: the model, the version, the exact prompt, the raw answer, the tokens and the time.
+- These files are committed, and the database is rebuilt from them, so the app shows AI grades without a key.
+- The raw answer is kept as the model sent it. The app reads the grade out of it.
+
+**planted/**
+- Nine copies of version B calls with the words of one agent reply changed on purpose: seven should fail and two should pass.
+- Each file starts with which call it was copied from, what was changed, the words before and after, and the expected result.
+- Compared with their source calls: only that reply differs. Case 2 is also cut short, with a goodbye from the patient.
+
+**server/saved-calls.ts**
+- Finds every saved call on disk and gives it its id: single calls, calls in a run, and planted cases.
+- Used by both the database rebuild and the grader, so they always agree on the ids.
+- Most of this code was in `rebuild.ts` before.
+
+**server/rebuild.ts**, **db.ts**, **index.ts** and **api-types.ts** (changed)
+- The rebuild now also loads the planted cases and the saved AI grades.
+- Planted cases are marked in the calls table and belong to no run, so they never count in a run's totals.
+- A new address, `/api/check`, sends the "Check the grades" page its data.
+
+**server/check.ts**
+- Compares each automatic grade with David's label on the same call and counts the four possible outcomes.
+- Writes the warning when all, or all but one or two, of the labels are the same.
+- Puts disagreements first and lists the planted cases separately.
+
+**server/call-record.ts**, **grades/index.ts**, **questions.ts** and **package.json** (changed)
+- A call record can now carry a `planted` note.
+- The list of grades now explains who gives each one, and the rules can be read by the grader too.
+- Added the `grade` script. `npm run dev` now also watches the planted cases and the grader's results.
+
+**web/src/CheckPage.tsx** and **PlantedCases.tsx**
+- The "Check the grades" page, linked from the top bar.
+- One section per grade with four counts, a warning when the labels are nearly all the same, and one row per labeled call.
+- The planted cases have their own section: the changed words, the expected result, the AI grader's answer, and whether it was right.
+
+**web/src/ClaimList.tsx** and **PlantedNotice.tsx**
+- `ClaimList` shows the claims the AI grader checked, on the call page beside David's label.
+- `PlantedNotice` is the notice at the top of a planted case's page.
+- It links to the real call and shows the words before and after.
+
+**web/src/main.tsx**, **CallPage.tsx**, **CallsPage.tsx**, **GradesSection.tsx** and **styles.css** (changed)
+- The top bar links to the new page.
+- Planted cases are marked in the list of calls and on their own page.
+- The grades table shows the AI grader's reason and claims.
+
+**DECISIONS.md** and **LOG.md** (changed)
+- Both hold David's own words for this step.
+- DECISIONS says why there are planted cases.
+- LOG has two new limits and one new surprise.

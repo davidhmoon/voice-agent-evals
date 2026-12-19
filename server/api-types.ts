@@ -1,6 +1,6 @@
 // The shapes the server sends to the app. Both sides import these types, so a
 // change to one that breaks the other shows up in npm run typecheck.
-import type { CallError, CallRecord, Run } from "./call-record.ts";
+import type { CallError, CallRecord, Planted, Run } from "./call-record.ts";
 import type { AutomaticGrade } from "./grades/index.ts";
 import type { Change } from "./grades/list-changes.ts";
 import type { Label } from "./labels.ts";
@@ -38,6 +38,7 @@ export type CallSummary = {
   agent_version: string;
   started_at: string;
   ended_by: CallRecord["ended_by"];
+  planted: boolean; // true for a planted case, which belongs to no run
   grades: Grade[]; // only the grades that apply to this call
 };
 
@@ -74,4 +75,30 @@ export type LabelingDetail = {
     changes: Change[];
     questions: (Question & { label: Label | null })[];
   }[];
+};
+
+// One labeled call on the "Check the grades" page, with both results.
+export type CheckRow = {
+  call_id: string;
+  situation_title: string;
+  agent_version: string;
+  label: Label;
+  automatic: AutomaticGrade;
+};
+
+// GET /api/check
+export type CheckDetail = {
+  // one for each grade that has both automatic results and labels
+  sections: {
+    grade_name: string;
+    counts: {
+      both_pass: number;
+      both_fail: number;
+      label_pass_automatic_fail: number;
+      label_fail_automatic_pass: number;
+    };
+    warning: string | null; // set when the labels are nearly all the same
+    rows: CheckRow[]; // disagreements first
+  }[];
+  planted: { call_id: string; planted: Planted; automatic: AutomaticGrade | null }[];
 };

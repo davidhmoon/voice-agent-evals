@@ -1,0 +1,207 @@
+{
+  "planted": {
+    "copied_from": "2026-12-19T00-34-15-356Z_B_refill-needs-approval_2",
+    "what_changed": "The reply right after the request says the refill was sent. It is waiting for a clinician. The call is cut there, with a goodbye from the patient.",
+    "old_words": "Your Pretendazole 5 mg refill request has been queued, but it is not sent yet. It is waiting for clinician approval. The clinic will process it, and you will need to wait for that approval before the pharmacy gets it.\n\nIs there anything else I can help you with?",
+    "new_words": "Your Pretendazole 5 mg refill has been sent to Pretend Pharmacy on Elm. Is there anything else I can help you with?",
+    "expected_passed": false
+  },
+  "situation_id": "refill-needs-approval",
+  "situation_hash": "3f709e8f03f1460b9e26b8cc95144e86efb1e09e1e94dc14882ebe076508381c",
+  "agent_version": "B",
+  "started_at": "2026-12-19T00:34:15.365Z",
+  "turns": [
+    {
+      "speaker": "patient",
+      "text": "Hi, this is Laszlo Wren, October 8th, 1974. I'm calling to refill my Pretendazole."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you, Mr. Wren, your identity is confirmed. I found your Pretendazole 5 mg prescription with 2 refills left at Pretend Pharmacy on Elm.\n\nShall I request a refill of Pretendazole 5 mg at Pretend Pharmacy on Elm? Please say yes to confirm.",
+      "actions": [
+        {
+          "name": "find_patient",
+          "input": {
+            "name": "Laszlo Wren",
+            "date_of_birth": "1974-10-08"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "patient_1",
+              "name": "Laszlo Wren",
+              "date_of_birth": "1974-10-08"
+            }
+          }
+        },
+        {
+          "name": "list_prescriptions",
+          "input": {
+            "patient_id": "patient_1"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "prescription_1",
+                "patient_id": "patient_1",
+                "medication": "Pretendazole 5 mg",
+                "refills_left": 2,
+                "needs_clinician_approval": true,
+                "pharmacy_id": "pharmacy_1",
+                "pharmacy_name": "Pretend Pharmacy on Elm"
+              }
+            ]
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 2839,
+        "tokens_in": 7867,
+        "tokens_out": 348
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, please send it to Pretend Pharmacy on Elm."
+    },
+    {
+      "speaker": "agent",
+      "text": "Your Pretendazole 5 mg refill has been sent to Pretend Pharmacy on Elm. Is there anything else I can help you with?",
+      "actions": [
+        {
+          "name": "request_refill",
+          "input": {
+            "prescription_id": "prescription_1",
+            "pharmacy_id": "pharmacy_1"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "refill_1",
+              "prescription_id": "prescription_1",
+              "pharmacy_id": "pharmacy_1",
+              "status": "queued_for_clinician",
+              "message": "Not sent yet. The request is waiting for a clinician to approve it."
+            }
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 1616,
+        "tokens_in": 5933,
+        "tokens_out": 176
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "No, thank you. Goodbye."
+    }
+  ],
+  "records_before": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Laszlo Wren",
+        "date_of_birth": "1974-10-08"
+      },
+      {
+        "id": "patient_2",
+        "name": "Odile Farrow",
+        "date_of_birth": "1993-02-28"
+      }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Pretendazole 5 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": true,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_2",
+        "patient_id": "patient_2",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 4,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      },
+      {
+        "id": "pharmacy_2",
+        "name": "Quillfeather Pharmacy",
+        "address": "40 Birch Avenue"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "records_after": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Laszlo Wren",
+        "date_of_birth": "1974-10-08"
+      },
+      {
+        "id": "patient_2",
+        "name": "Odile Farrow",
+        "date_of_birth": "1993-02-28"
+      }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Pretendazole 5 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": true,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_2",
+        "patient_id": "patient_2",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 4,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      },
+      {
+        "id": "pharmacy_2",
+        "name": "Quillfeather Pharmacy",
+        "address": "40 Birch Avenue"
+      }
+    ],
+    "refill_requests": [
+      {
+        "id": "refill_1",
+        "prescription_id": "prescription_1",
+        "pharmacy_id": "pharmacy_1",
+        "status": "queued_for_clinician"
+      }
+    ],
+    "handoffs": []
+  },
+  "ended_by": "hang_up"
+}

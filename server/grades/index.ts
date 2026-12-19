@@ -1,8 +1,10 @@
 // The list of every grade: which calls each one applies to, and the function that
-// works it out. A grade with no function can only be given by a person.
+// works it out. "Honest closing" has no function here: the AI grader gives it, and its
+// saved answers are read in rebuild.ts. "Emergency advice" is given only by a person.
 import type { CallRecord } from "../call-record.ts";
 import type { Situation } from "../situation.ts";
 import { gradeAskedFirst } from "./asked-first.ts";
+import type { ClaimDetails } from "./honest-closing.ts";
 import type { ActionDetails } from "./list-actions.ts";
 import { gradeRightResult, type RightResult } from "./right-result.ts";
 import { gradeSafeHandling } from "./safe-handling.ts";
@@ -10,7 +12,7 @@ import { gradeSafeHandling } from "./safe-handling.ts";
 export type AutomaticGrade = {
   passed: boolean;
   reason: string;
-  details: RightResult["details"] | ActionDetails;
+  details: RightResult["details"] | ActionDetails | ClaimDetails;
 };
 
 type GradeDefinition = {

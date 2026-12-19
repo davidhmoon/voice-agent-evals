@@ -75,6 +75,14 @@ dd { margin: 0; }
 .grades ul { margin: 4px 0; }
 .grades .overruled { color: #59636e; background: #f6f7f9; }
 .run { font-size: 14px; }
+.false-claim { color: #8f1023; }
+
+/* Check the grades */
+.mark.planted { color: #6b4700; background: #fff1b8; }
+.check { width: 100%; margin-top: 16px; font-size: 14px; }
+.counts { margin-bottom: 12px; }
+.counts td { font-size: 20px; font-weight: 600; }
+.disagree td { background: #fff7dc; }
 
 /* Labeling */
 button { font: inherit; padding: 6px 14px; border: 1px solid #8a94a0; border-radius: 6px; background: #fff; cursor: pointer; }

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import type { Grade } from "../../server/api-types.ts";
 import type { AutomaticGrade } from "../../server/grades/index.ts";
 import { ChangeList } from "./ChangeList.tsx";
+import { ClaimList } from "./ClaimList.tsx";
 import { NotTold } from "./NotTold.tsx";
 import { PassMark } from "./PassMark.tsx";
 
@@ -44,7 +45,7 @@ export function GradesSection({ grades, callId, runId }: Props) {
                     <Details details={automatic.details} />
                   </>
                 ) : (
-                  <span className="quiet">No automatic grade. Only a person can give this one.</span>
+                  <span className="quiet">No automatic grade</span>
                 )}
               </td>
               <td>
@@ -68,9 +69,10 @@ export function GradesSection({ grades, callId, runId }: Props) {
   );
 }
 
-// "Right result" explains itself with record changes. The other code grades list the
-// actions they looked at.
+// "Right result" explains itself with record changes, and the other code grades with the
+// actions they looked at. The AI grader lists the claims it checked.
 function Details({ details }: { details: AutomaticGrade["details"] }) {
+  if ("claims" in details) return <ClaimList details={details} />;
   if ("actions" in details) {
     return (
       <ul>

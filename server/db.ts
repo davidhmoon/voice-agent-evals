@@ -34,6 +34,7 @@ export function createEmptyTables() {
       agent_version TEXT NOT NULL,
       started_at TEXT NOT NULL,
       ended_by TEXT NOT NULL,
+      planted INTEGER NOT NULL,      -- 1 for a planted case, 0 for a real call
       record TEXT NOT NULL           -- the whole call record, as JSON
     );
     CREATE TABLE errors (            -- calls that broke and have no record to grade
@@ -44,7 +45,7 @@ export function createEmptyTables() {
       started_at TEXT NOT NULL,
       error TEXT NOT NULL
     );
-    CREATE TABLE grades (            -- automatic grades only
+    CREATE TABLE grades (            -- automatic grades only, by code or by the AI grader
       id INTEGER PRIMARY KEY,
       call_id TEXT NOT NULL REFERENCES calls (id),
       name TEXT NOT NULL,
@@ -99,14 +100,15 @@ export function getGrades(callId: string, situation: Situation, givenRules: bool
 
 export function listCalls(): CallSummary[] {
   const rows = db
-    .prepare<[], Omit<CallSummary, "situation_title" | "grades">>(
-      "SELECT id, run_id, situation_id, agent_version, started_at, ended_by FROM calls ORDER BY started_at DESC",
+    .prepare<[], Omit<CallSummary, "situation_title" | "grades" | "planted"> & { planted: number }>(
+      "SELECT id, run_id, situation_id, agent_version, started_at, ended_by, planted FROM calls ORDER BY started_at DESC, id",
     )
     .all();
   return rows.map((row) => {
     const situation = loadSituation(row.situation_id);
     const { given_clinic_rules } = versionOf(row.run_id, row.agent_version);
-    return { ...row, situation_title: situation.title, grades: getGrades(row.id, situation, given_clinic_rules) };
+    const grades = getGrades(row.id, situation, given_clinic_rules);
+    return { ...row, planted: row.planted === 1, situation_title: situation.title, grades };
   });
 }
 

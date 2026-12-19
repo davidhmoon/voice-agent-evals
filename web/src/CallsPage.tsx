@@ -1,5 +1,5 @@
-// The calls page: a table of every saved call, in any run or in none. Clicking a row
-// opens that call.
+// The calls page: a table of every saved call, in any run or in none. Planted cases are
+// marked. Clicking a row opens that call.
 import { Link, useNavigate } from "react-router-dom";
 import type { CallSummary } from "../../server/api-types.ts";
 import { NotTold } from "./NotTold.tsx";
@@ -38,7 +38,8 @@ export function CallsPage() {
                 {/* A real link too, so the row can be reached with the keyboard. */}
                 <Link to={`/calls/${call.id}`} onClick={(event) => event.stopPropagation()}>
                   {call.situation_title}
-                </Link>
+                </Link>{" "}
+                {call.planted && <span className="mark planted">Planted case</span>}
               </td>
               <td>{call.agent_version}</td>
               <td>{new Date(call.started_at).toLocaleString()}</td>

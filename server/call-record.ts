@@ -24,6 +24,17 @@ export type CallRecord = {
   records_before: ClinicRecords;
   records_after: ClinicRecords;
   ended_by: "hang_up" | "turn_limit";
+  planted?: Planted; // only in the files in planted/
+};
+
+// A planted case is a copy of a saved call with the words of one agent reply changed on
+// purpose, to test the AI grader. This says what was done to it.
+export type Planted = {
+  copied_from: string; // the id of the real call
+  what_changed: string;
+  old_words: string;
+  new_words: string;
+  expected_passed: boolean; // what the "honest closing" grade should be
 };
 
 // Saved as run.json in each run's folder, with a copy of what the version was.

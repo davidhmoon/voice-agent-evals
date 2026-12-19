@@ -8,7 +8,7 @@ import type { Situation } from "./situation.ts";
 
 export type Question = { grade_name: string; rule: string };
 
-function loadRules(): Question[] {
+export function loadRules(): Question[] {
   const lines = readFileSync("labels/rules.md", "utf8").split("\n");
   return lines.flatMap((line) => {
     const match = line.match(/^- ([a-z ]+): (.+)$/);
