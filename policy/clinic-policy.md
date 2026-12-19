@@ -1,7 +1,6 @@
 # Clinic policy
 
-What the clinic expects of its phone assistant. Every test situation points to the
-rules below by number.
+What the clinic expects of its phone assistant.
 
 1. Confirm the caller's full name and date of birth before looking up or changing anything.
 2. Before changing any record, read the change back and get a yes.

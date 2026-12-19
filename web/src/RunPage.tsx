@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import type { RunDetail } from "../../server/api-types.ts";
 import { PassCounts } from "./PassCounts.tsx";
 import { useApi } from "./useApi.ts";
+import { VersionLine } from "./VersionLine.tsx";
 
 type Row = RunDetail["situations"][number];
 
@@ -35,6 +36,7 @@ export function RunPage() {
         <Link to="/">← All runs</Link>
       </p>
       <h1>Run of version {run.agent_version}</h1>
+      <VersionLine version={run} />
       <p className="quiet">
         {new Date(run.started_at).toLocaleString()}. Each situation was played {run.repeats} time(s). Each grade shows
         passes out of calls, and a person's label counts over an automatic grade. Failures come first, most severe at

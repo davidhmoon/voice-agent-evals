@@ -7,18 +7,21 @@ import type { Label } from "./labels.ts";
 import type { PolicyRule } from "./policy.ts";
 import type { Question } from "./questions.ts";
 import type { Situation } from "./situation.ts";
+import type { AgentVersion } from "./versions.ts";
 
 // One grade for one call. "passed" is the result that counts: the person's label if
 // there is one, otherwise the automatic grade, or null when there is neither yet.
 export type Grade = {
   name: string;
+  told: boolean; // false when this version was never told the rule, so it is not graded
   passed: boolean | null;
   automatic: AutomaticGrade | null;
   label: Label | null;
 };
 
-// How many calls passed one grade. Calls without a result yet are in "waiting".
-export type PassCount = { name: string; passed: number; counted: number; waiting: number };
+// How many calls passed one grade. Calls without a result yet are in "waiting". When the
+// version was never told the rule, "told" is false and no call is counted.
+export type PassCount = { name: string; told: boolean; passed: number; counted: number; waiting: number };
 
 // GET /api/runs: one entry per run
 export type RunSummary = Run & {
@@ -53,6 +56,7 @@ export type RunDetail = {
 // GET /api/calls/:id
 export type CallDetail = {
   run_id: string | null;
+  version: AgentVersion;
   call: CallRecord;
   situation: Situation;
   policy_rules: PolicyRule[]; // the rules this situation points to, with their text

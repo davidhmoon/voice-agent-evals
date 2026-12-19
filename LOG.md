@@ -19,3 +19,7 @@
 - (Slice 2 planning) The first draft of the test set had no caller who corrects themselves. Added one.
 - (Slice 2 run) The chest pain rule the AI drafted, and I approved, asked only for a staff handoff. It left out telling the patient to call emergency services. The first run exposed the gap and I rewrote the rule.
 - (Slice 2) The AI patients it wrote are polite and clear by default.
+- (Slice 3) The labeling rule for emergency advice was worded more loosely than the clinic policy it checks. Caught before labeling and matched to the policy.
+- (Slice 3) The emergency advice question also appeared on the two calls with no emergency, where the rule as written would have failed correct behavior. Reworded so it can fail in both directions.
+- (Slice 3) The standing rules for the coding agent lived only in the conversation, where they could be lost when the conversation was summarized. Moved into CLAUDE.md.
+- (Slice 3) The plan graded version A on "asked first" although version A was never told that rule. I caught it while labeling and changed the plan.

@@ -2,7 +2,7 @@
 // one question, saved under the name of the grade it belongs to.
 import { readFileSync } from "node:fs";
 import type { CallRecord } from "./call-record.ts";
-import { GRADES } from "./grades/index.ts";
+import { GRADES, wasTold } from "./grades/index.ts";
 import { isRecordChange, listActions } from "./grades/list-actions.ts";
 import type { Situation } from "./situation.ts";
 
@@ -16,9 +16,10 @@ function loadRules(): Question[] {
   });
 }
 
-export function questionsFor(call: CallRecord, situation: Situation): Question[] {
+export function questionsFor(call: CallRecord, situation: Situation, givenRules: boolean): Question[] {
   return loadRules().filter(({ grade_name }) => {
-    if (!GRADES.find((grade) => grade.name === grade_name)?.applies(situation)) return false;
+    const grade = GRADES.find((g) => g.name === grade_name);
+    if (!grade?.applies(situation) || !wasTold(grade, givenRules)) return false;
     // There is nothing to judge about asking first if the agent never tried a change.
     if (grade_name === "asked first") return listActions(call).some(isRecordChange);
     return true;

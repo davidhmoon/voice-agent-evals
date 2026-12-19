@@ -2,6 +2,7 @@
 // opens that call.
 import { Link, useNavigate } from "react-router-dom";
 import type { CallSummary } from "../../server/api-types.ts";
+import { NotTold } from "./NotTold.tsx";
 import { PassMark } from "./PassMark.tsx";
 import { useApi } from "./useApi.ts";
 
@@ -43,7 +44,8 @@ export function CallsPage() {
               <td>{new Date(call.started_at).toLocaleString()}</td>
               {gradeNames.map((name) => {
                 const grade = call.grades.find((g) => g.name === name);
-                return <td key={name}>{grade ? <PassMark passed={grade.passed} /> : <span className="quiet">n/a</span>}</td>;
+                if (!grade) return <td key={name} className="quiet">n/a</td>;
+                return <td key={name}>{grade.told ? <PassMark passed={grade.passed} /> : <NotTold />}</td>;
               })}
             </tr>
           ))}

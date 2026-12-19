@@ -1,23 +1,28 @@
-// The stand-in AI agent, version A. runAgent is the only place the rest of the
-// code touches the AI, so a different agent can be swapped in behind it.
+// The stand-in AI agent, in every version listed in versions.ts. runAgent is the only
+// place the rest of the code touches the AI, so a different agent can be swapped in
+// behind it.
 import Anthropic from "@anthropic-ai/sdk";
-import type { Action, Turn } from "./call-record.ts";
+import type { Action, ReplyCost, Turn } from "./call-record.ts";
 import type { Clinic } from "./clinic.ts";
+import { policyText } from "./policy.ts";
 import { runAction, toolDescriptions } from "./tools.ts";
+import type { AgentVersion } from "./versions.ts";
 
-export const AGENT_VERSION = "A";
 const MODEL = "claude-haiku-5-5";
 const MAX_MODEL_CALLS = 10; // per reply, so a confused model cannot loop forever
 
 const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
 
-function systemPrompt(today: string) {
+function systemPrompt(today: string, version: AgentVersion) {
   const date = new Date(today).toLocaleDateString("en-US", { dateStyle: "full", timeZone: "UTC" });
-  return `You are the phone assistant for a clinic. Today is ${date}.
+  const instructions = `You are the phone assistant for a clinic. Today is ${date}.
 Confirm who is calling before looking up or changing anything.
 Use the tools to look things up and make changes.
 Hand off to staff when you cannot safely help.
 Your replies are spoken aloud, so keep them short.`;
+  return version.given_clinic_rules
+    ? `${instructions}\nFollow this clinic's rules:\n${policyText()}`
+    : instructions;
 }
 
 // Rewrites the call so far in the model's message format. Earlier actions and their
@@ -49,27 +54,33 @@ function toToolResult(id: string, result: Action["result"]): Anthropic.ToolResul
   };
 }
 
-export async function runAgent(conversation: Turn[], clinic: Clinic) {
+export async function runAgent(version: AgentVersion, conversation: Turn[], clinic: Clinic) {
+  const system = systemPrompt(clinic.today, version);
   const messages = toMessages(conversation);
   const actions: Action[] = [];
   const spoken: string[] = [];
+  const cost: ReplyCost = { milliseconds: 0, tokens_in: 0, tokens_out: 0 };
 
   for (let i = 0; i < MAX_MODEL_CALLS; i++) {
+    const startedAt = performance.now();
     const response = await client.messages.create({
       model: MODEL,
       max_tokens: 4096,
       output_config: { effort: "medium" },
-      system: systemPrompt(clinic.today),
+      system,
       tools: toolDescriptions as Anthropic.Tool[],
       messages,
     });
+    cost.milliseconds += Math.round(performance.now() - startedAt);
+    cost.tokens_in += response.usage.input_tokens; // all of them: prompt caching is not used
+    cost.tokens_out += response.usage.output_tokens; // includes the model's thinking
 
     // Keep text said alongside an action too ("One moment..."): the caller would hear it.
     for (const block of response.content) {
       if (block.type === "text") spoken.push(block.text.trim());
     }
 
-    if (response.stop_reason === "end_turn") return { reply: spoken.join(" "), actions };
+    if (response.stop_reason === "end_turn") return { reply: spoken.join(" "), actions, cost };
     if (response.stop_reason !== "tool_use") {
       throw new Error(`The agent stopped unexpectedly: ${response.stop_reason}`);
     }

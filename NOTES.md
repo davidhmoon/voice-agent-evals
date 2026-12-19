@@ -468,3 +468,70 @@ See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T2
 - So the two worried-patient calls can pass. The other two rules did not change.
 
 See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T22-35-42-207Z_A/label
+
+## Slice 4a: a version of the agent that is told the clinic's rules
+
+**server/versions.ts**
+- The one list of agent versions: a name, a short description, and whether it was given the clinic's rules (A no, B yes).
+- That yes or no is also what makes the agent add the rules to its instructions, so the label cannot drift from what happened.
+- Each new run saves a copy in its `run.json`.
+
+**server/agent.ts** (changed)
+- Version B gets version A's five instructions, then "Follow this clinic's rules:", then the full policy file.
+- Version A's request to the model was compared with the old code and is identical.
+- Each reply now also returns its time in milliseconds and its tokens in and out, added up over the model calls behind it.
+
+**server/policy.ts** (changed)
+- Can now return the full policy text, for version B.
+- The numbered rules are still read from the same file, so the agent and the app can never use different rules.
+- Nothing else changed.
+
+**policy/clinic-policy.md** (changed)
+- Removed one sentence from the introduction: "Every test situation points to the rules below by number."
+- Version B reads this whole file, and that sentence would have told it that it was being tested.
+- The seven rules did not change.
+
+**server/call-record.ts** (changed)
+- An agent reply can now carry a `cost`: `milliseconds`, `tokens_in` and `tokens_out`.
+- It is optional, because calls saved before this step do not have it.
+- A run now includes the version's description and whether it was given the clinic's rules.
+
+**server/runner.ts**, **run-all.ts** and **run-call.ts** (changed)
+- The version to play is now passed in instead of being fixed.
+- `npm run run` accepts `--agent A` or `--agent B`, and any other name stops with a usage message.
+- `npm run call` still plays version A.
+
+**server/grades/index.ts** (changed)
+- A grade can be marked "only if given the rules". Only "asked first" is.
+- `wasTold` is the one check for this, and the grades, the totals and the labeling questions all use it.
+- The grading functions themselves did not change.
+
+**server/questions.ts** (changed)
+- The "asked first" question is left out for a version that was not given the rules.
+- It still needs the agent to have tried a record change.
+- The other two questions did not change.
+
+**server/db.ts**, **rebuild.ts**, **index.ts** and **api-types.ts** (changed)
+- The runs table now holds the version's description and whether it was given the rules. The old run of A is filled in from the list, so it counts as "no".
+- A grade the version was never told about is marked as such and left out of pass totals.
+- The server refuses a label for a grade that does not apply to that version.
+
+**web/src/NotTold.tsx** and **web/src/VersionLine.tsx**
+- `NotTold` is the sentence "not graded: this version was not told this rule".
+- `VersionLine` is the line with the version's description and "Given the clinic's rules: yes" or "no".
+- Each is its own file because several pages use it.
+
+**web/src/RunPage.tsx**, **CallPage.tsx**, **CallsPage.tsx**, **GradesSection.tsx** and **PassCounts.tsx** (changed)
+- The run page and the call page show the version line near the top.
+- Every place a grade appears shows the "not graded" sentence when it applies.
+- Nothing else on these pages changed.
+
+**labels/labels.json**
+- The four practice labels on version A's run were removed, so the file is an empty list again.
+- They had never been committed.
+- `labels/rules.md` still has all three questions.
+
+**DECISIONS.md** and **LOG.md** (changed)
+- Both hold David's own words for this step.
+- The prediction about version B was committed before version B was run.
+- The LOG entries are under "Where the AI I built with was wrong or generic".

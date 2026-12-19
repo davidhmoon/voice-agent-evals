@@ -3,9 +3,10 @@
 import Database from "better-sqlite3";
 import type { CallSummary, Grade, PassCount, RunSummary } from "./api-types.ts";
 import type { CallError, CallRecord, Run } from "./call-record.ts";
-import { type AutomaticGrade, GRADES } from "./grades/index.ts";
+import { type AutomaticGrade, GRADES, wasTold } from "./grades/index.ts";
 import type { Label } from "./labels.ts";
 import { loadSituation, type Situation } from "./situation.ts";
+import { type AgentVersion, findVersion } from "./versions.ts";
 
 export const db = new Database("evals.db");
 
@@ -21,6 +22,8 @@ export function createEmptyTables() {
     CREATE TABLE runs (
       id TEXT PRIMARY KEY,           -- the run's folder name
       agent_version TEXT NOT NULL,
+      agent_description TEXT NOT NULL,
+      given_clinic_rules INTEGER NOT NULL, -- 1 or 0: SQLite has no true or false
       started_at TEXT NOT NULL,
       repeats INTEGER NOT NULL       -- how many times each situation was played
     );
@@ -45,7 +48,7 @@ export function createEmptyTables() {
       id INTEGER PRIMARY KEY,
       call_id TEXT NOT NULL REFERENCES calls (id),
       name TEXT NOT NULL,
-      passed INTEGER NOT NULL,       -- 1 or 0: SQLite has no true or false
+      passed INTEGER NOT NULL,       -- 1 or 0
       reason TEXT NOT NULL,
       details TEXT NOT NULL          -- as JSON
     );
@@ -68,7 +71,7 @@ export function putLabel(label: Label) {
 }
 
 // Every grade that applies to a call, with its automatic result and human label.
-export function getGrades(callId: string, situation: Situation): Grade[] {
+export function getGrades(callId: string, situation: Situation, givenRules: boolean): Grade[] {
   const automaticRows = db
     .prepare<[string], { name: string; passed: number; reason: string; details: string }>(
       "SELECT name, passed, reason, details FROM grades WHERE call_id = ?",
@@ -80,14 +83,17 @@ export function getGrades(callId: string, situation: Situation): Grade[] {
     )
     .all(callId);
 
-  return GRADES.filter((grade) => grade.applies(situation)).map(({ name }) => {
+  return GRADES.filter((grade) => grade.applies(situation)).map((definition) => {
+    const { name } = definition;
+    const told = wasTold(definition, givenRules);
+    if (!told) return { name, told, passed: null, automatic: null, label: null };
     const automaticRow = automaticRows.find((row) => row.name === name);
     const labelRow = labelRows.find((row) => row.grade_name === name);
     const automatic: AutomaticGrade | null = automaticRow
       ? { passed: automaticRow.passed === 1, reason: automaticRow.reason, details: JSON.parse(automaticRow.details) }
       : null;
     const label: Label | null = labelRow ? { ...labelRow, passed: labelRow.passed === 1 } : null;
-    return { name, passed: label?.passed ?? automatic?.passed ?? null, automatic, label };
+    return { name, told, passed: label?.passed ?? automatic?.passed ?? null, automatic, label };
   });
 }
 
@@ -99,7 +105,8 @@ export function listCalls(): CallSummary[] {
     .all();
   return rows.map((row) => {
     const situation = loadSituation(row.situation_id);
-    return { ...row, situation_title: situation.title, grades: getGrades(row.id, situation) };
+    const { given_clinic_rules } = versionOf(row.run_id, row.agent_version);
+    return { ...row, situation_title: situation.title, grades: getGrades(row.id, situation, given_clinic_rules) };
   });
 }
 
@@ -115,14 +122,18 @@ export function countPasses(calls: CallSummary[]): PassCount[] {
   return GRADES.flatMap(({ name }) => {
     const results = calls.flatMap((call) => call.grades.filter((grade) => grade.name === name));
     if (results.length === 0) return [];
-    const passed = results.filter((grade) => grade.passed === true).length;
-    const waiting = results.filter((grade) => grade.passed === null).length;
-    return [{ name, passed, counted: results.length - waiting, waiting }];
+    const graded = results.filter((grade) => grade.told);
+    const passed = graded.filter((grade) => grade.passed === true).length;
+    const waiting = graded.filter((grade) => grade.passed === null).length;
+    return [{ name, told: graded.length > 0, passed, counted: graded.length - waiting, waiting }];
   });
 }
 
+type RunRow = Omit<Run, "given_clinic_rules"> & { given_clinic_rules: number };
+const toRun = (row: RunRow): Run => ({ ...row, given_clinic_rules: row.given_clinic_rules === 1 });
+
 export function listRuns(): RunSummary[] {
-  const runs = db.prepare<[], Run>("SELECT id, agent_version, started_at, repeats FROM runs ORDER BY started_at DESC").all();
+  const runs = db.prepare<[], RunRow>("SELECT * FROM runs ORDER BY started_at DESC").all().map(toRun);
   const calls = listCalls();
   return runs.map((run) => ({
     ...run,
@@ -132,7 +143,14 @@ export function listRuns(): RunSummary[] {
 }
 
 export function getRun(id: string): Run | undefined {
-  return db.prepare<[string], Run>("SELECT id, agent_version, started_at, repeats FROM runs WHERE id = ?").get(id);
+  const row = db.prepare<[string], RunRow>("SELECT * FROM runs WHERE id = ?").get(id);
+  return row && toRun(row);
+}
+
+// The version that made a call. A call in a run uses what that run saved. A single call
+// has no run, so its version is looked up by name.
+export function versionOf(runId: string | null, name: string): AgentVersion {
+  return (runId && getRun(runId)) || findVersion(name);
 }
 
 export function getErrors(runId: string): CallError[] {

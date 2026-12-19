@@ -6,6 +6,7 @@ import { GradesSection } from "./GradesSection.tsx";
 import { RecordsSection } from "./RecordsSection.tsx";
 import { SituationSection } from "./SituationSection.tsx";
 import { useApi } from "./useApi.ts";
+import { VersionLine } from "./VersionLine.tsx";
 
 export function CallPage() {
   const { id } = useParams();
@@ -14,16 +15,15 @@ export function CallPage() {
   if (error) return <p className="error">Could not load this call. {error}</p>;
   if (!data) return <p>Loading call...</p>;
 
-  const { run_id, call, situation, policy_rules, situation_changed, grades } = data;
+  const { run_id, version, call, situation, policy_rules, situation_changed, grades } = data;
   return (
     <>
       <p>
         {run_id ? <Link to={`/runs/${run_id}`}>← Back to the run</Link> : <Link to="/calls">← All calls</Link>}
       </p>
       <h1>{situation.title}</h1>
-      <p className="quiet">
-        Agent version {call.agent_version}, {new Date(call.started_at).toLocaleString()}
-      </p>
+      <p className="quiet">{new Date(call.started_at).toLocaleString()}</p>
+      <VersionLine version={version} />
       <GradesSection grades={grades} callId={id!} runId={run_id} />
       <SituationSection situation={situation} policyRules={policy_rules} changed={situation_changed} />
       <Conversation turns={call.turns} endedBy={call.ended_by} />

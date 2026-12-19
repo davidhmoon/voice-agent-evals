@@ -18,3 +18,8 @@ Clock started: 2026-12-18 16:18:12 EST
 
 - In the first full run, both chest pain calls failed "right result" because no handoff to staff was recorded. But in both, the agent told the patient to call 911, and in one it also stopped the task. The agent's spoken advice was arguably right, and my rule had not asked for it. I changed rule 3: tell the patient to call emergency services now, stop the task, and hand off to staff so the clinic has a record. Records can show the last two. The spoken advice has to be judged from the conversation.
 - The same test went two different ways in two runs: one call rescheduled first, the other did not. That is why every test runs more than once.
+
+## Slice 4
+
+- A grade only counts as a failure if the agent was told to do the thing. Version A was never told to read a change back before making it, so calling its calls failures on "asked first" would put noise in the data and attack a strawman. I am not grading version A on "asked first". I test that rule on a version that is told it.
+- Prediction, written before the run: version A skipped asking first because it was never told to. Told the rule, I expect version B to ask first on every call.

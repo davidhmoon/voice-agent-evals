@@ -3,12 +3,17 @@
 // the agent during the call and saved to disk after it.
 import type { ActionResult } from "./clinic.ts";
 import type { ClinicRecords } from "./records.ts";
+import type { AgentVersion } from "./versions.ts";
 
 export type Action = { name: string; input: unknown; result: ActionResult };
 
+// What one agent reply cost, added up over the model calls behind it.
+export type ReplyCost = { milliseconds: number; tokens_in: number; tokens_out: number };
+
 export type Turn =
   | { speaker: "patient"; text: string }
-  | { speaker: "agent"; text: string; actions: Action[] }; // actions ran before the text was said
+  // The actions ran before the text was said. Calls saved before version B have no cost.
+  | { speaker: "agent"; text: string; actions: Action[]; cost?: ReplyCost };
 
 export type CallRecord = {
   situation_id: string;
@@ -21,8 +26,8 @@ export type CallRecord = {
   ended_by: "hang_up" | "turn_limit";
 };
 
-// Saved as run.json in each run's folder.
-export type Run = { id: string; agent_version: string; started_at: string; repeats: number };
+// Saved as run.json in each run's folder, with a copy of what the version was.
+export type Run = AgentVersion & { id: string; started_at: string; repeats: number };
 
 // Saved in place of a call that could not be finished.
 export type CallError = { situation_id: string; repeat: number; started_at: string; error: string };

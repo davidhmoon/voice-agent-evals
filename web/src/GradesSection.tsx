@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import type { Grade } from "../../server/api-types.ts";
 import type { AutomaticGrade } from "../../server/grades/index.ts";
 import { ChangeList } from "./ChangeList.tsx";
+import { NotTold } from "./NotTold.tsx";
 import { PassMark } from "./PassMark.tsx";
 
 type Props = { grades: Grade[]; callId: string; runId: string | null };
@@ -26,7 +27,14 @@ export function GradesSection({ grades, callId, runId }: Props) {
           </tr>
         </thead>
         <tbody>
-          {grades.map(({ name, automatic, label }) => (
+          {grades.map(({ name, told, automatic, label }) => !told ? (
+            <tr key={name}>
+              <th>{name}</th>
+              <td colSpan={2}>
+                <NotTold />
+              </td>
+            </tr>
+          ) : (
             <tr key={name}>
               <th>{name}</th>
               <td className={automatic && label ? "overruled" : ""}>

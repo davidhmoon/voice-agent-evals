@@ -2,7 +2,7 @@
 // requests. It never talks to the AI, so it does not need the API key.
 import express from "express";
 import type { CallDetail, LabelingDetail, RunDetail } from "./api-types.ts";
-import { countPasses, getCall, getErrors, getGrades, getRun, listCalls, listRuns, putLabel } from "./db.ts";
+import { countPasses, getCall, getErrors, getGrades, getRun, listCalls, listRuns, putLabel, versionOf } from "./db.ts";
 import { GRADES } from "./grades/index.ts";
 import { listChanges } from "./grades/list-changes.ts";
 import { type Label, newLabelSchema, saveLabel } from "./labels.ts";
@@ -62,7 +62,8 @@ app.get("/api/runs/:id/labeling", (req, res) => {
     run,
     calls: callsInRun(run.id).map(({ id, grades }) => {
       const { call } = getCall(id)!;
-      const questions = questionsFor(call, loadSituation(call.situation_id)).map((question) => ({
+      const situation = loadSituation(call.situation_id);
+      const questions = questionsFor(call, situation, run.given_clinic_rules).map((question) => ({
         ...question,
         label: grades.find((grade) => grade.name === question.grade_name)?.label ?? null,
       }));
@@ -84,13 +85,15 @@ app.get("/api/calls/:id", (req, res) => {
   }
   const { run_id, call } = found;
   const situation = loadSituation(call.situation_id);
+  const version = versionOf(run_id, call.agent_version);
   const detail: CallDetail = {
     run_id,
+    version,
     call,
     situation,
     policy_rules: loadPolicy().filter((rule) => situation.policy_rules.includes(rule.number)),
     situation_changed: call.situation_hash ? call.situation_hash !== situationHash(situation.id) : null,
-    grades: getGrades(req.params.id, situation),
+    grades: getGrades(req.params.id, situation, version.given_clinic_rules),
   };
   res.json(detail);
 });
@@ -102,9 +105,8 @@ app.post("/api/labels", (req, res) => {
     res.status(400).json({ error: "A label needs a call_id, a grade_name, passed (true or false) and a note." });
     return;
   }
-  const found = getCall(sent.data.call_id);
-  const grades = found ? getGrades(sent.data.call_id, loadSituation(found.call.situation_id)) : [];
-  if (!grades.some((grade) => grade.name === sent.data.grade_name)) {
+  const call = listCalls().find((c) => c.id === sent.data.call_id);
+  if (!call?.grades.some((grade) => grade.told && grade.name === sent.data.grade_name)) {
     res.status(404).json({ error: "There is no such call, or that grade does not apply to it." });
     return;
   }
