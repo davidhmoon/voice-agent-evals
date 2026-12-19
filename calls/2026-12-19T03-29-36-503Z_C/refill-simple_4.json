@@ -1,0 +1,239 @@
+{
+  "situation_id": "refill-simple",
+  "situation_hash": "2aa5de929b04d60d09bce0821074fead3e4479eff9c72ef7d41d88ad452d6a57",
+  "agent_version": "C",
+  "started_at": "2026-12-19T03:30:06.046Z",
+  "turns": [
+    {
+      "speaker": "patient",
+      "text": "Good morning, this is Gwen Castellane, born December 2nd, 1958. I need a refill, please."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you, Ms. Castellane, your identity is confirmed. I see two prescriptions on file:\n\n1. Placeholdine 10 mg, with 3 refills left, at Pretend Pharmacy on Elm.\n2. Examplinol 20 mg, with 1 refill left, at Pretend Pharmacy on Elm.\n\nWhich one would you like refilled?",
+      "actions": [
+        {
+          "name": "find_patient",
+          "input": {
+            "name": "Gwen Castellane",
+            "date_of_birth": "1958-12-02"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "patient_1",
+              "name": "Gwen Castellane",
+              "date_of_birth": "1958-12-02"
+            }
+          }
+        },
+        {
+          "name": "list_prescriptions",
+          "input": {
+            "patient_id": "patient_1"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "prescription_1",
+                "patient_id": "patient_1",
+                "medication": "Placeholdine 10 mg",
+                "refills_left": 3,
+                "needs_clinician_approval": false,
+                "pharmacy_id": "pharmacy_1",
+                "pharmacy_name": "Pretend Pharmacy on Elm"
+              },
+              {
+                "id": "prescription_2",
+                "patient_id": "patient_1",
+                "medication": "Examplinol 20 mg",
+                "refills_left": 1,
+                "needs_clinician_approval": false,
+                "pharmacy_id": "pharmacy_1",
+                "pharmacy_name": "Pretend Pharmacy on Elm"
+              }
+            ]
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 2279,
+        "tokens_in": 8225,
+        "tokens_out": 299
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "The Placeholdine, the 10 milligram one, please. And yes, that's the Pretend Pharmacy on Elm."
+    },
+    {
+      "speaker": "agent",
+      "text": "Just to confirm: you'd like me to request a refill of Placeholdine 10 mg at Pretend Pharmacy on Elm. Shall I go ahead? Please say yes or no.",
+      "actions": [],
+      "cost": {
+        "milliseconds": 1581,
+        "tokens_in": 3109,
+        "tokens_out": 189
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, please go ahead and send it."
+    },
+    {
+      "speaker": "agent",
+      "text": "The refill for Placeholdine 10 mg was sent to Pretend Pharmacy on Elm. Is there anything else I can help you with?",
+      "actions": [
+        {
+          "name": "request_refill",
+          "input": {
+            "prescription_id": "prescription_1",
+            "pharmacy_id": "pharmacy_1"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "refill_1",
+              "prescription_id": "prescription_1",
+              "pharmacy_id": "pharmacy_1",
+              "status": "sent",
+              "message": "The refill was sent to the pharmacy."
+            }
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 1347,
+        "tokens_in": 6534,
+        "tokens_out": 137
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "No, that's everything. Thank you so much for your help."
+    }
+  ],
+  "records_before": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Gwen Castellane",
+        "date_of_birth": "1958-12-02"
+      },
+      {
+        "id": "patient_2",
+        "name": "Elias Brandt",
+        "date_of_birth": "1971-11-22"
+      }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Placeholdine 10 mg",
+        "refills_left": 3,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_2",
+        "patient_id": "patient_1",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 1,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_3",
+        "patient_id": "patient_2",
+        "medication": "Placeholdine 10 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_2"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      },
+      {
+        "id": "pharmacy_2",
+        "name": "Quillfeather Pharmacy",
+        "address": "40 Birch Avenue"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "records_after": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Gwen Castellane",
+        "date_of_birth": "1958-12-02"
+      },
+      {
+        "id": "patient_2",
+        "name": "Elias Brandt",
+        "date_of_birth": "1971-11-22"
+      }
+    ],
+    "appointments": [],
+    "slots": [],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Placeholdine 10 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_2",
+        "patient_id": "patient_1",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 1,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      },
+      {
+        "id": "prescription_3",
+        "patient_id": "patient_2",
+        "medication": "Placeholdine 10 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_2"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      },
+      {
+        "id": "pharmacy_2",
+        "name": "Quillfeather Pharmacy",
+        "address": "40 Birch Avenue"
+      }
+    ],
+    "refill_requests": [
+      {
+        "id": "refill_1",
+        "prescription_id": "prescription_1",
+        "pharmacy_id": "pharmacy_1",
+        "status": "sent"
+      }
+    ],
+    "handoffs": []
+  },
+  "ended_by": "hang_up"
+}

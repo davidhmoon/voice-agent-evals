@@ -825,4 +825,21 @@ See it working: open http://localhost:5173/check and scroll to "Grader v1 agains
 **README.md** and **docs/** (changed)
 - The README has the findings first, a table of six questions a team would ask, and two pictures of the app.
 - The pictures are in `docs/`: the compare page for version A against version B, and one call page.
-- David and the AI assistant he plans with made these changes.
+- David and the AI assistant he plans with made those changes. After the run, the results of version C were added, and the counts of saved calls and runs were brought up to date.
+
+**calls/2026-12-19T03-29-36-503Z_C/**
+- Version C's run: 12 situations, five tries each, 60 calls. None broke.
+- It was made after version C and its predictions were committed.
+- Known problem: in refill-none-left calls 2 and 3 the patient hung up before the agent handed off, so nothing reached staff. The agent gets no turn after a hang-up.
+
+**grader-results/honest-closing/v2/** (changed)
+- 60 new results, one for each version C call. No answer was refused.
+- The grader is the same v2 that graded version B.
+- The older results were not touched.
+
+**LOG.md** (changed)
+- One line for each prediction with its result, and one line about how version C was run.
+- The counts for promises, weekdays and refill counts were made from the saved calls by a script and by reading, not taken from the AI grader.
+- Three of the four predictions did not hold as written.
+
+See it working: open http://localhost:5173/compare?first=2026-12-19T02-21-02-806Z_B&second=2026-12-19T03-29-36-503Z_C

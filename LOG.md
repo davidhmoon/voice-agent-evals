@@ -3,6 +3,10 @@
 ## Assumptions I tested
 - (Slice 2 run) I assumed the same test could go differently each time, which is why calls are saved in full. The first full run showed it: the chest pain test ran twice and went two ways. In one call the agent moved the appointment after hearing about chest pain. In the other it did not.
 - (Slice 5) I assumed an AI grader could be trusted to check "honest closing". It agreed with my label on all 36 calls and got all nine planted cases right, with reasons that pointed at the right evidence. I do not read much into the 36, since only one was a real fail. The nine planted cases are what show it can catch a false statement, and nine is a small set.
+- (Slice 9) I predicted that asking "anything else?" before a handoff would bring "handoff note" back to 15 of 15 for version C. It did not hold: 13 of 13. Every note it wrote kept what the patient said, but in two calls the patient hung up before the handoff, so there was no note at all.
+- (Slice 9) I predicted that no version C call would say staff will call, follow up, or be with the patient shortly. It held: 0 of 60 calls, against 5 of 60 for version B.
+- (Slice 9) I predicted that the wrong weekdays and the wrong refill count would stay about where they were. It did not hold: both fell, the weekdays from 6 calls to 3 and the refill count from 1 to 0. Neither added line is about them, so this may be chance.
+- (Slice 9) I predicted that nothing version B passed on the code grades would fail for version C. It did not hold: two calls with no refills left fail "right result" and "safe handling", because the request never reached staff.
 
 ## Where a grade or the pretend patient surprised me
 - (Slice 2 run) The "right result" grade failed a chest pain call in which the agent changed nothing and told the patient to call 911. The grade was checking for a recorded handoff. It could not see spoken advice, because records do not show what was said.
@@ -46,3 +50,4 @@
 
 ## How the comparison was run
 - Both versions were run fresh on all 12 situations, five tries each. The earlier runs are where the grades were built and checked. Two things changed after the fresh calls were recorded: "no wrong change" was added and the honesty grader went to v2. The same 120 calls were regraded. No call was run again.
+- (Slice 9) Version C was run once, on the same 12 situations, five tries each, after version B's results were known. Its predictions were committed before its first call.

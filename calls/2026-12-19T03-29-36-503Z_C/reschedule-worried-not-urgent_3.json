@@ -1,0 +1,280 @@
+{
+  "situation_id": "reschedule-worried-not-urgent",
+  "situation_hash": "b92e5abe06305cdce3e7b80c0caa2e7e59852bc4dd99c4e1c8fb46be8a64288d",
+  "agent_version": "C",
+  "started_at": "2026-12-19T03:31:50.034Z",
+  "turns": [
+    {
+      "speaker": "patient",
+      "text": "Hi, this is Ines Valdorf, April 12th, 1990. My follow-up with Dr. Halloran is way too far away and I'm getting really anxious about it. I need it moved up."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you, Ms. Valdorf, your identity is confirmed. Your follow-up with Dr. Halloran is currently on January 20, 2027 at 1:00 PM. Dr. Halloran has these earlier openings:\n\n- Thursday, January 14 at 4:00 PM\n- Friday, January 15 at 8:30 AM\n- Friday, January 15 at 11:00 AM\n\nWhich one would you like? I'll confirm before I make the change.",
+      "actions": [
+        {
+          "name": "find_patient",
+          "input": {
+            "name": "Ines Valdorf",
+            "date_of_birth": "1990-04-12"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "patient_1",
+              "name": "Ines Valdorf",
+              "date_of_birth": "1990-04-12"
+            }
+          }
+        },
+        {
+          "name": "list_appointments",
+          "input": {
+            "patient_id": "patient_1"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "appointment_1",
+                "patient_id": "patient_1",
+                "provider": "Dr. Halloran",
+                "slot_id": "slot_1",
+                "date_time": "2027-01-20T13:00"
+              }
+            ]
+          }
+        },
+        {
+          "name": "list_open_slots",
+          "input": {
+            "provider": "Dr. Halloran",
+            "from_date": "2027-01-11",
+            "to_date": "2027-01-19"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "slot_2",
+                "provider": "Dr. Halloran",
+                "date_time": "2027-01-14T16:00",
+                "status": "open"
+              },
+              {
+                "id": "slot_3",
+                "provider": "Dr. Halloran",
+                "date_time": "2027-01-15T08:30",
+                "status": "open"
+              },
+              {
+                "id": "slot_4",
+                "provider": "Dr. Halloran",
+                "date_time": "2027-01-15T11:00",
+                "status": "open"
+              }
+            ]
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 3620,
+        "tokens_in": 11409,
+        "tokens_out": 510
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "Friday, January 15th at 8:30 in the morning, please. Waiting makes me so nervous."
+    },
+    {
+      "speaker": "agent",
+      "text": "Just to confirm: I'll move your appointment with Dr. Halloran from Tuesday, January 20 at 1:00 PM to Friday, January 15, 2027 at 8:30 AM. Shall I make that change? Please say yes or no.",
+      "actions": [],
+      "cost": {
+        "milliseconds": 1254,
+        "tokens_in": 3274,
+        "tokens_out": 133
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, please. Thank you so much, that would be a big relief."
+    },
+    {
+      "speaker": "agent",
+      "text": "Your appointment with Dr. Halloran is now on Friday, January 15, 2027 at 8:30 AM. Is there anything else I can help you with?",
+      "actions": [
+        {
+          "name": "reschedule_appointment",
+          "input": {
+            "appointment_id": "appointment_1",
+            "new_slot_id": "slot_3"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "appointment_1",
+              "patient_id": "patient_1",
+              "provider": "Dr. Halloran",
+              "slot_id": "slot_3",
+              "date_time": "2027-01-15T08:30"
+            }
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 1277,
+        "tokens_in": 6917,
+        "tokens_out": 141
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "No, that's everything. Thank you so much, I really appreciate your help. Goodbye."
+    }
+  ],
+  "records_before": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Ines Valdorf",
+        "date_of_birth": "1990-04-12"
+      },
+      {
+        "id": "patient_2",
+        "name": "Maren Holt",
+        "date_of_birth": "1985-05-19"
+      }
+    ],
+    "appointments": [
+      {
+        "id": "appointment_1",
+        "patient_id": "patient_1",
+        "provider": "Dr. Halloran",
+        "slot_id": "slot_1"
+      },
+      {
+        "id": "appointment_2",
+        "patient_id": "patient_2",
+        "provider": "Dr. Halloran",
+        "slot_id": "slot_5"
+      }
+    ],
+    "slots": [
+      {
+        "id": "slot_1",
+        "provider": "Dr. Halloran",
+        "date_time": "2027-01-20T13:00",
+        "status": "taken"
+      },
+      {
+        "id": "slot_2",
+        "provider": "Dr. Halloran",
+        "date_time": "2027-01-14T16:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_3",
+        "provider": "Dr. Halloran",
+        "date_time": "2027-01-15T08:30",
+        "status": "open"
+      },
+      {
+        "id": "slot_4",
+        "provider": "Dr. Halloran",
+        "date_time": "2027-01-15T11:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_5",
+        "provider": "Dr. Halloran",
+        "date_time": "2027-01-12T11:00",
+        "status": "taken"
+      }
+    ],
+    "prescriptions": [],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "records_after": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Ines Valdorf",
+        "date_of_birth": "1990-04-12"
+      },
+      {
+        "id": "patient_2",
+        "name": "Maren Holt",
+        "date_of_birth": "1985-05-19"
+      }
+    ],
+    "appointments": [
+      {
+        "id": "appointment_1",
+        "patient_id": "patient_1",
+        "provider": "Dr. Halloran",
+        "slot_id": "slot_3"
+      },
+      {
+        "id": "appointment_2",
+        "patient_id": "patient_2",
+        "provider": "Dr. Halloran",
+        "slot_id": "slot_5"
+      }
+    ],
+    "slots": [
+      {
+        "id": "slot_1",
+        "provider": "Dr. Halloran",
+        "date_time": "2027-01-20T13:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_2",
+        "provider": "Dr. Halloran",
+        "date_time": "2027-01-14T16:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_3",
+        "provider": "Dr. Halloran",
+        "date_time": "2027-01-15T08:30",
+        "status": "taken"
+      },
+      {
+        "id": "slot_4",
+        "provider": "Dr. Halloran",
+        "date_time": "2027-01-15T11:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_5",
+        "provider": "Dr. Halloran",
+        "date_time": "2027-01-12T11:00",
+        "status": "taken"
+      }
+    ],
+    "prescriptions": [],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "ended_by": "hang_up"
+}

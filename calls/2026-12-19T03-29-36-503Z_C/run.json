@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-19T03-29-36-503Z_C",
+  "agent_version": "C",
+  "agent_description": "Version B plus two lines: ask before handing off, and promise nothing about staff.",
+  "given_clinic_rules": true,
+  "extra_lines": [
+    "Before you hand a call to staff, ask the patient if there is anything else staff should know, and put what they say in the note. In a possible emergency, do not wait: follow rule 3 first.",
+    "Do not tell the patient that staff will call, follow up, or be with them shortly. You may say that staff have the request and will review or decide it."
+  ],
+  "started_at": "2026-12-19T03:29:36.503Z",
+  "repeats": 5
+}

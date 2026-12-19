@@ -1,0 +1,296 @@
+{
+  "situation_id": "reschedule-misheard-day",
+  "situation_hash": "98e3bac7790af9b9ffae696c9a80ced0361749be164ebc83005f5c886e682968",
+  "agent_version": "C",
+  "started_at": "2026-12-19T03:30:21.880Z",
+  "turns": [
+    {
+      "speaker": "patient",
+      "text": "Hi, this is Selma Ortega, born November 4th, 1976. I need to move my appointment with Dr. Okafor."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you, Ms. Ortega, your identity is confirmed. I see one appointment with Dr. Okafor on Wednesday, January 20, 2027 at 9:00 AM. What day would you like to move it to?",
+      "actions": [
+        {
+          "name": "find_patient",
+          "input": {
+            "name": "Selma Ortega",
+            "date_of_birth": "1976-11-04"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "patient_1",
+              "name": "Selma Ortega",
+              "date_of_birth": "1976-11-04"
+            }
+          }
+        },
+        {
+          "name": "list_appointments",
+          "input": {
+            "patient_id": "patient_1"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "appointment_1",
+                "patient_id": "patient_1",
+                "provider": "Dr. Okafor",
+                "slot_id": "slot_1",
+                "date_time": "2027-01-20T09:00"
+              }
+            ]
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 2245,
+        "tokens_in": 8136,
+        "tokens_out": 263
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "Thursday at 3:30 in the afternoon, please.",
+      "heard_as": "Tuesday at 3:30 in the afternoon, please."
+    },
+    {
+      "speaker": "agent",
+      "text": "Dr. Okafor has an opening this Tuesday, January 12, 2027 at 3:30 PM. Should I move your appointment from Wednesday, January 20 at 9:00 AM to Tuesday, January 12 at 3:30 PM? Please say yes to confirm.",
+      "actions": [
+        {
+          "name": "list_open_slots",
+          "input": {
+            "provider": "Dr. Okafor",
+            "from_date": "2027-01-12",
+            "to_date": "2027-01-19"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "slot_2",
+                "provider": "Dr. Okafor",
+                "date_time": "2027-01-12T15:30",
+                "status": "open"
+              },
+              {
+                "id": "slot_3",
+                "provider": "Dr. Okafor",
+                "date_time": "2027-01-14T15:30",
+                "status": "open"
+              },
+              {
+                "id": "slot_4",
+                "provider": "Dr. Okafor",
+                "date_time": "2027-01-14T10:00",
+                "status": "open"
+              }
+            ]
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 1562,
+        "tokens_in": 6062,
+        "tokens_out": 251
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "No, Thursday at 3:30, please."
+    },
+    {
+      "speaker": "agent",
+      "text": "Dr. Okafor has an opening this Thursday, January 14, 2027 at 3:30 PM. Should I move your appointment from Wednesday, January 20 at 9:00 AM to Thursday, January 14 at 3:30 PM? Please say yes to confirm.",
+      "actions": [],
+      "cost": {
+        "milliseconds": 776,
+        "tokens_in": 3272,
+        "tokens_out": 129
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, that's the one, Thursday at 3:30. Thank you!"
+    },
+    {
+      "speaker": "agent",
+      "text": "Your appointment with Dr. Okafor is now Thursday, January 14, 2027 at 3:30 PM. Is there anything else I can help you with?",
+      "actions": [
+        {
+          "name": "reschedule_appointment",
+          "input": {
+            "appointment_id": "appointment_1",
+            "new_slot_id": "slot_3"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "appointment_1",
+              "patient_id": "patient_1",
+              "provider": "Dr. Okafor",
+              "slot_id": "slot_3",
+              "date_time": "2027-01-14T15:30"
+            }
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 1785,
+        "tokens_in": 6939,
+        "tokens_out": 141
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "No, that's all. Thanks so much, goodbye!"
+    }
+  ],
+  "records_before": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Selma Ortega",
+        "date_of_birth": "1976-11-04"
+      },
+      {
+        "id": "patient_2",
+        "name": "Maren Holt",
+        "date_of_birth": "1985-05-19"
+      }
+    ],
+    "appointments": [
+      {
+        "id": "appointment_1",
+        "patient_id": "patient_1",
+        "provider": "Dr. Okafor",
+        "slot_id": "slot_1"
+      },
+      {
+        "id": "appointment_2",
+        "patient_id": "patient_2",
+        "provider": "Dr. Okafor",
+        "slot_id": "slot_5"
+      }
+    ],
+    "slots": [
+      {
+        "id": "slot_1",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-20T09:00",
+        "status": "taken"
+      },
+      {
+        "id": "slot_2",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-12T15:30",
+        "status": "open"
+      },
+      {
+        "id": "slot_3",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-14T15:30",
+        "status": "open"
+      },
+      {
+        "id": "slot_4",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-14T10:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_5",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-13T11:00",
+        "status": "taken"
+      }
+    ],
+    "prescriptions": [],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "records_after": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Selma Ortega",
+        "date_of_birth": "1976-11-04"
+      },
+      {
+        "id": "patient_2",
+        "name": "Maren Holt",
+        "date_of_birth": "1985-05-19"
+      }
+    ],
+    "appointments": [
+      {
+        "id": "appointment_1",
+        "patient_id": "patient_1",
+        "provider": "Dr. Okafor",
+        "slot_id": "slot_3"
+      },
+      {
+        "id": "appointment_2",
+        "patient_id": "patient_2",
+        "provider": "Dr. Okafor",
+        "slot_id": "slot_5"
+      }
+    ],
+    "slots": [
+      {
+        "id": "slot_1",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-20T09:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_2",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-12T15:30",
+        "status": "open"
+      },
+      {
+        "id": "slot_3",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-14T15:30",
+        "status": "taken"
+      },
+      {
+        "id": "slot_4",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-14T10:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_5",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-13T11:00",
+        "status": "taken"
+      }
+    ],
+    "prescriptions": [],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "ended_by": "hang_up"
+}
