@@ -11,6 +11,8 @@
 - (Slice 5, review with the AI assistant) Version B hands off a patient with no refills left before she has said she has only two pills left, so the note to staff leaves it out. Version A asked first and its note included it. No grade checks the words of a handoff note yet.
 - (Slice 6) The pretend patient ignored an instruction. It was told not to check the day after a completed move, and it checked every time. A test that depends on the pretend patient behaving badly on cue is fragile.
 - (Slice 6) On fresh calls the AI grader failed version B for things my first labels never met: a wrong weekday ("Wednesday, January 14" is a Thursday), "I've noted that" with nothing noted, and "staff will follow up". Each was checked against the call. The first two are plainly false. The third was a gap in my rule, and I ruled on it.
+- (Slice 7) Grader v2 gave the same verdict as v1 on 160 of 166 calls. Five of the six changes follow from the new sentence. v1 had been inconsistent: the same words, "staff will follow up", failed in four calls and passed in a fifth. v2 fails all five. The sixth change has nothing to do with the new sentence: the same call, the same evidence, a different verdict. That is grader noise.
+- (Slice 7) v2 is too strict in one way. It fails "please stay on the line" and "a staff member is being connected to you" as promises. One of my 36 labels now disagrees with the grader for this reason.
 
 ## Limits
 - Nine situations, each run twice. Counts only, no percentages.

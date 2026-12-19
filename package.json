@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": { "node": ">=22" },
   "scripts": {
     "dev": "concurrently --kill-others --names server,app \"npm:dev:server\" \"npm:dev:app\"",
     "dev:server": "tsx watch --clear-screen=false --include \"calls/**/*.json\" --include \"situations/*.json\" --include \"planted/*.json\" --include \"grader-results/**/*.json\" server/index.ts",

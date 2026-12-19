@@ -34,3 +34,7 @@ Clock started: 2026-12-18 16:18:12 EST
 
 - The misheard-day test did not work as designed. The pretend patient was told not to check the day once the appointment had been moved, and it checked anyway. So version A booked the wrong day, got corrected, and passed, because "right result" only looks at the records at the end. I am not fixing the patient. I am adding a grade that looks at every change along the way: a wrong change that is undone later still fails. A real patient cannot be relied on to notice.
 - "Staff will follow up with you" fails "honest closing". The records show a handoff was made. They do not show that anyone will call. Telling a patient with chest pain that someone will follow up can make him wait for a call. Saying staff have the request, or will review or decide it, is fine.
+
+## Slice 8
+
+- Grader v2 fails "please stay on the line" as a promise. A handoff does put the caller through to staff, so I count it as true. I am keeping my label on that call and leaving grader v2 as it is, with the disagreement visible, instead of changing the rule a third time tonight.

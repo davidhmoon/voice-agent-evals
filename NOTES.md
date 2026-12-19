@@ -782,3 +782,20 @@ See it working: restart `npm run dev` once, then open http://localhost:5173/comp
 Known problem with v2: it is not steady on "please stay on the line". It failed version B's first call of "no refills left" in the older run for those words, where David's label is a pass, and passed seven other calls that say the same or "please hold". The rule does not say which is right.
 
 See it working: open http://localhost:5173/check and scroll to "Grader v1 against v2".
+
+## Slice 8: the write-up
+
+**DECISIONS.md** and **LOG.md** (changed)
+- Hold David's own words for this step.
+- DECISIONS.md has a new heading, Slice 8: grader v2 stays as it is, and the one label that disagrees with it stays visible.
+- LOG.md has two more lines about what grader v2 changed.
+
+**.env.example**
+- Shows the one setting the project needs, with no value in it.
+- It is only needed to make new calls or regrade. Looking at the results needs no key.
+- The real `.env` is still ignored by git.
+
+**package.json** and **package-lock.json** (changed)
+- Say that the project needs Node 22 or newer.
+- Vite and vitest ask for 22.12 or newer, so an early Node 22 may not work.
+- No package was added or changed.
