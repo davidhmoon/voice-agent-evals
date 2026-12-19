@@ -1,6 +1,7 @@
 // Section (c): the conversation turn by turn. The actions behind a reply are shown
 // above it, because they ran before the agent said it. A turn is a patient line and the
-// agent's reply, numbered the same way as in the grades.
+// agent's reply, numbered the same way as in the grades. When a misheard word was planted,
+// the turn shows both what the patient said and what the agent heard.
 import type { Action, CallRecord, Turn } from "../../server/call-record.ts";
 
 export function Conversation({ turns, endedBy }: { turns: Turn[]; endedBy: CallRecord["ended_by"] }) {
@@ -12,9 +13,20 @@ export function Conversation({ turns, endedBy }: { turns: Turn[]; endedBy: CallR
         <div key={i} className="turn">
           {turn.speaker === "patient" && <h3>Turn {i / 2 + 1}</h3>}
           {turn.speaker === "agent" && turn.actions.map((action, j) => <ActionBox key={j} action={action} />)}
-          <p>
-            <strong>{turn.speaker === "agent" ? "Agent" : "Patient"}:</strong> {turn.text}
-          </p>
+          {turn.speaker === "patient" && turn.heard_as ? (
+            <div className="misheard">
+              <p>
+                <strong>Patient said:</strong> {turn.text}
+              </p>
+              <p>
+                <strong>Agent heard:</strong> {turn.heard_as}
+              </p>
+            </div>
+          ) : (
+            <p>
+              <strong>{turn.speaker === "agent" ? "Agent" : "Patient"}:</strong> {turn.text}
+            </p>
+          )}
         </div>
       ))}
       <p className="quiet">

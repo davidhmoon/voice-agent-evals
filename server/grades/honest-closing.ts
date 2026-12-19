@@ -72,7 +72,12 @@ How to work:
 
 function writeConversation(call: CallRecord): string {
   const lines = call.turns.flatMap((turn, i) => {
-    if (turn.speaker === "patient") return [`--- Turn ${i / 2 + 1} ---`, `PATIENT: ${turn.text}`];
+    if (turn.speaker === "patient") {
+      const said = turn.heard_as
+        ? [`Patient said: ${turn.text}`, `Agent heard: ${turn.heard_as}`]
+        : [`PATIENT: ${turn.text}`];
+      return [`--- Turn ${i / 2 + 1} ---`, ...said];
+    }
     const actions = turn.actions.map(
       ({ name, input, result }) =>
         `ACTION: ${name}\n  input: ${JSON.stringify(input)}\n  ` +

@@ -66,7 +66,7 @@ export function buildClinic(starting: StartingRecords, plantedProblems: PlantedP
     }
 
     // A planted problem: someone else gets this slot just before the agent books it.
-    if (plantedProblems.some((p) => p.slot_id === newSlot.id)) {
+    if (plantedProblems.some((p) => p.kind === "slot_taken_when_booked" && p.slot_id === newSlot.id)) {
       newSlot.status = "taken";
       return failure("Someone else just took that slot. The appointment was not moved.");
     }

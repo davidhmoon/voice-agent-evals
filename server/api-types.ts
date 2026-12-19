@@ -102,3 +102,32 @@ export type CheckDetail = {
   }[];
   planted: { call_id: string; planted: Planted; automatic: AutomaticGrade | null }[];
 };
+
+// What one version costs per call, on average. The last three are null for a run that was
+// saved without times and tokens.
+export type RunCost = {
+  patient_turns: number;
+  agent_seconds: number | null;
+  tokens_in: number | null;
+  tokens_out: number | null;
+};
+
+// GET /api/compare?first=<run id>&second=<run id>
+export type CompareDetail = {
+  runs: Run[]; // every run, to pick from
+  first: Run;
+  second: Run;
+  grades: {
+    name: string;
+    first: PassCount | null; // the totals; null when the grade applies to no call in the run
+    second: PassCount | null;
+    rows: {
+      situation_id: string;
+      situation_title: string;
+      first: PassCount | null;
+      second: PassCount | null;
+      change: "better" | "worse" | "same" | null; // null when there is nothing to compare
+    }[];
+  }[];
+  costs: { first: RunCost; second: RunCost };
+};

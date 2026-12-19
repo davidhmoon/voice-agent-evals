@@ -84,17 +84,19 @@ export function getGrades(callId: string, situation: Situation, givenRules: bool
     )
     .all(callId);
 
-  return GRADES.filter((grade) => grade.applies(situation)).map((definition) => {
+  return GRADES.filter((grade) => grade.applies(situation)).flatMap((definition): Grade[] => {
     const { name } = definition;
     const told = wasTold(definition, givenRules);
-    if (!told) return { name, told, passed: null, automatic: null, label: null };
+    if (!told) return [{ name, told, passed: null, automatic: null, label: null }];
     const automaticRow = automaticRows.find((row) => row.name === name);
     const labelRow = labelRows.find((row) => row.grade_name === name);
     const automatic: AutomaticGrade | null = automaticRow
       ? { passed: automaticRow.passed === 1, reason: automaticRow.reason, details: JSON.parse(automaticRow.details) }
       : null;
+    // A code grade with no result found nothing in this call to grade, so it is left out.
+    if (definition.grade && !automaticRow && !labelRow) return [];
     const label: Label | null = labelRow ? { ...labelRow, passed: labelRow.passed === 1 } : null;
-    return { name, told, passed: label?.passed ?? automatic?.passed ?? null, automatic, label };
+    return [{ name, told, passed: label?.passed ?? automatic?.passed ?? null, automatic, label }];
   });
 }
 

@@ -11,7 +11,9 @@ export type Action = { name: string; input: unknown; result: ActionResult };
 export type ReplyCost = { milliseconds: number; tokens_in: number; tokens_out: number };
 
 export type Turn =
-  | { speaker: "patient"; text: string }
+  // "text" is what the patient said. "heard_as" is the line the agent was given instead,
+  // and is there only when a misheard word was planted in it.
+  | { speaker: "patient"; text: string; heard_as?: string }
   // The actions ran before the text was said. Calls saved before version B have no cost.
   | { speaker: "agent"; text: string; actions: Action[]; cost?: ReplyCost };
 

@@ -77,6 +77,19 @@ dd { margin: 0; }
 .run { font-size: 14px; }
 .false-claim { color: #8f1023; }
 
+/* Compare versions */
+.pick-runs { display: flex; flex-wrap: wrap; gap: 24px; margin: 16px 0; }
+.pick-runs select { display: block; margin-top: 4px; padding: 6px; font: inherit; }
+.change-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 24px; }
+.change-lists section { margin: 12px 0; }
+.compare { width: 100%; }
+.compare .total th, .compare .total td { background: #f0f2f5; font-weight: 600; }
+.compare .total th::first-letter { text-transform: uppercase; }
+.compare tbody td:first-child { padding-left: 28px; }
+.compare .differs td { background: #fff7dc; }
+.compare td, .compare th { width: 20%; }
+.compare td:first-child, .compare th:first-child { width: 40%; }
+
 /* Check the grades */
 .mark.planted { color: #6b4700; background: #fff1b8; }
 .check { width: 100%; margin-top: 16px; font-size: 14px; }
@@ -104,6 +117,7 @@ textarea { display: block; box-sizing: border-box; width: 100%; margin: 4px 0 12
 .turn { margin-bottom: 16px; }
 .turn h3 { margin: 24px 0 4px; font-size: 14px; color: #59636e; }
 .turn p { white-space: pre-line; } /* keep the line breaks the agent wrote */
+.misheard { padding: 8px 12px; background: #fff7dc; border-left: 4px solid #d9a400; }
 .action {
   margin: 0 0 8px 24px;
   padding: 8px 12px;

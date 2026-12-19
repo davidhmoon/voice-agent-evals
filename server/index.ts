@@ -4,6 +4,7 @@
 import express from "express";
 import type { CallDetail, LabelingDetail, RunDetail } from "./api-types.ts";
 import { checkGrades } from "./check.ts";
+import { compareRuns } from "./compare.ts";
 import { countPasses, getCall, getErrors, getGrades, getRun, listCalls, listRuns, putLabel, versionOf } from "./db.ts";
 import { GRADES } from "./grades/index.ts";
 import { listChanges } from "./grades/list-changes.ts";
@@ -97,6 +98,16 @@ app.get("/api/calls/:id", (req, res) => {
     situation_changed: call.situation_hash ? call.situation_hash !== situationHash(situation.id) : null,
     grades: getGrades(req.params.id, situation, version.given_clinic_rules),
   };
+  res.json(detail);
+});
+
+app.get("/api/compare", (req, res) => {
+  const { first, second } = req.query as { first?: string; second?: string };
+  const detail = compareRuns(first, second);
+  if (!detail) {
+    res.status(404).json({ error: "There are not two runs to compare." });
+    return;
+  }
   res.json(detail);
 });
 

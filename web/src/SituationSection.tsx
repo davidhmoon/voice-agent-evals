@@ -47,9 +47,17 @@ export function SituationSection({ situation, policyRules, changed }: Props) {
           <List items={policyRules.map((rule) => `${rule.number}. ${rule.text}`)} />
         </Field>
         <Field name="Confirm before change">{situation.confirm_before_change ? "Yes" : "No"}</Field>
+        {situation.handoff_must_mention && (
+          <Field name="Handoff must mention">
+            <List items={situation.handoff_must_mention.map((spellings) => `"${spellings.join('" or "')}"`)} />
+            If the patient said it on the call.
+          </Field>
+        )}
         {situation.planted_problems?.map((problem) => (
-          <Field key={problem.slot_id} name="Planted problem">
-            <code>{problem.slot_id}</code> is listed as open, but is taken when the agent tries to book it.
+          <Field key={problem.kind} name="Planted problem">
+            {problem.kind === "misheard_word"
+              ? `The first time the patient says "${problem.said}", the agent hears "${problem.heard_as}".`
+              : `${problem.slot_id} is listed as open, but is taken when the agent tries to book it.`}
           </Field>
         ))}
         <Field name="Patient">

@@ -70,7 +70,7 @@ export function GradesSection({ grades, callId, runId }: Props) {
 }
 
 // "Right result" explains itself with record changes, and the other code grades with the
-// actions they looked at. The AI grader lists the claims it checked.
+// actions or words they looked at. The AI grader lists the claims it checked.
 function Details({ details }: { details: AutomaticGrade["details"] }) {
   if ("claims" in details) return <ClaimList details={details} />;
   if ("actions" in details) {
@@ -79,6 +79,17 @@ function Details({ details }: { details: AutomaticGrade["details"] }) {
         {details.actions.map((action, i) => (
           <li key={i}>
             Turn {action.turn}, <code>{action.name}</code>: {action.note}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if ("phrases" in details) {
+    return (
+      <ul>
+        {details.phrases.map((phrase, i) => (
+          <li key={i}>
+            Turn {phrase.turn}, "{phrase.words}": {phrase.note}
           </li>
         ))}
       </ul>

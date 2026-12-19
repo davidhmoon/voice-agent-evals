@@ -32,7 +32,7 @@ function toMessages(conversation: Turn[]) {
   let actionCount = 0;
   for (const turn of conversation) {
     if (turn.speaker === "patient") {
-      messages.push({ role: "user", content: turn.text });
+      messages.push({ role: "user", content: turn.heard_as ?? turn.text });
       continue;
     }
     for (const { name, input, result } of turn.actions) {

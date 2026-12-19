@@ -10,7 +10,8 @@
     "call": "tsx --env-file=.env server/run-call.ts",
     "run": "tsx --env-file=.env server/run-all.ts",
     "grade": "tsx --env-file=.env server/run-grader.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
@@ -31,6 +32,7 @@
     "concurrently": "^10.1.0",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

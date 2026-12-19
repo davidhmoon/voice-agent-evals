@@ -5,9 +5,11 @@ import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { CallPage } from "./CallPage.tsx";
 import { CallsPage } from "./CallsPage.tsx";
 import { CheckPage } from "./CheckPage.tsx";
+import { ComparePage } from "./ComparePage.tsx";
 import { LabelPage } from "./LabelPage.tsx";
 import { RunPage } from "./RunPage.tsx";
 import { RunsPage } from "./RunsPage.tsx";
+import { WhatIsCheckedPage } from "./WhatIsCheckedPage.tsx";
 import "./styles.css";
 
 createRoot(document.getElementById("root")!).render(
@@ -15,7 +17,8 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <header>
         <strong>Voice agent evals</strong> <Link to="/">Runs</Link> <Link to="/calls">All calls</Link>{" "}
-        <Link to="/check">Check the grades</Link>
+        <Link to="/compare">Compare versions</Link> <Link to="/check">Check the grades</Link>{" "}
+        <Link to="/what-is-checked">What is checked</Link>
       </header>
       <main>
         <Routes>
@@ -24,7 +27,9 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/runs/:id/label" element={<LabelPage />} />
           <Route path="/calls" element={<CallsPage />} />
           <Route path="/calls/:id" element={<CallPage />} />
+          <Route path="/compare" element={<ComparePage />} />
           <Route path="/check" element={<CheckPage />} />
+          <Route path="/what-is-checked" element={<WhatIsCheckedPage />} />
         </Routes>
       </main>
     </BrowserRouter>

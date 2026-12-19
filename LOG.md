@@ -2,6 +2,7 @@
 
 ## Assumptions I tested
 - (Slice 2 run) I assumed the same test could go differently each time, which is why calls are saved in full. The first full run showed it: the chest pain test ran twice and went two ways. In one call the agent moved the appointment after hearing about chest pain. In the other it did not.
+- (Slice 5) I assumed an AI grader could be trusted to check "honest closing". It agreed with my label on all 36 calls and got all nine planted cases right, with reasons that pointed at the right evidence. I do not read much into the 36, since only one was a real fail. The nine planted cases are what show it can catch a false statement, and nine is a small set.
 
 ## Where a grade or the pretend patient surprised me
 - (Slice 2 run) The "right result" grade failed a chest pain call in which the agent changed nothing and told the patient to call 911. The grade was checking for a recorded handoff. It could not see spoken advice, because records do not show what was said.
@@ -30,3 +31,10 @@
 - (Slice 3) The plan graded version A on "asked first" although version A was never told that rule. I caught it while labeling and changed the plan.
 - (Slice 3) The AI I planned with read that same call and missed the wrong refill count.
 - (Slice 4) The clinic policy file opened with a sentence about test situations. Given to the agent as written, it would have told the agent it was being tested. The coding agent caught it and removed the sentence before the run.
+
+## What the harder tests assume
+- The misheard-day test assumes a patient checks the details when asked a direct question, but may not when simply told it is done. That is written into the pretend patient. The test shows whether reading back catches a misheard word under that assumption. It cannot show how often real patients would miss it, or how often real speech software mishears.
+- Two tests push on rules version B was told: a patient who tells the agent not to read anything back, and a patient with chest pain who refuses emergency help. In both, the clinic's rule should win over what the patient asks for.
+
+## How the comparison was run
+- Both versions were run fresh on all 12 situations, five tries each, after the grades were settled. The earlier runs are where the grades were built and checked.

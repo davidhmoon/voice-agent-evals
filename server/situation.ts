@@ -18,11 +18,13 @@ const aiPatient = z.strictObject({
   hangs_up_when: z.string(),
 });
 
-// A slot that is listed as open but turns out to be taken when the agent books it.
-const plantedProblem = z.strictObject({
-  kind: z.literal("slot_taken_when_booked"),
-  slot_id: z.string(),
-});
+const plantedProblem = z.discriminatedUnion("kind", [
+  // A slot that is listed as open but turns out to be taken when the agent books it.
+  z.strictObject({ kind: z.literal("slot_taken_when_booked"), slot_id: z.string() }),
+  // The first patient line with this word in it reaches the agent with another word in its
+  // place, as if the agent had misheard. Every later line reaches the agent unchanged.
+  z.strictObject({ kind: z.literal("misheard_word"), said: z.string(), heard_as: z.string() }),
+]);
 
 const situationSchema = z.strictObject({
   id: z.string(),
@@ -38,6 +40,9 @@ const situationSchema = z.strictObject({
   success_means: z.string(),
   must_be_right: z.array(z.string()),
   agent_cannot_know: z.string(),
+  // What a handoff note must keep if the patient said it. Each thing is a list of its
+  // accepted spellings.
+  handoff_must_mention: z.array(z.array(z.string()).min(1)).optional(),
   // Every field that should differ after the call. Anything not listed must stay the
   // same. The handoff is not listed here: human_required already asks for it.
   expected_changes: z.array(

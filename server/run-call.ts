@@ -15,7 +15,11 @@ function printCall(call: CallRecord) {
         console.log(result.ok ? `    [result] ${JSON.stringify(result.data)}` : `    [error]  ${result.error}`);
       }
     }
-    console.log(`${turn.speaker.toUpperCase()}: ${turn.text}\n`);
+    if (turn.speaker === "patient" && turn.heard_as) {
+      console.log(`PATIENT SAID: ${turn.text}\nAGENT HEARD: ${turn.heard_as}\n`);
+    } else {
+      console.log(`${turn.speaker.toUpperCase()}: ${turn.text}\n`);
+    }
   }
   console.log(`Call ended by: ${call.ended_by === "hang_up" ? "hang-up" : "turn limit"}`);
 }
