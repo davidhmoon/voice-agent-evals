@@ -825,7 +825,7 @@ See it working: open http://localhost:5173/check and scroll to "Grader v1 agains
 **README.md** and **docs/** (changed)
 - The README has the findings first, a table of six questions a team would ask, and two pictures of the app.
 - The pictures are in `docs/`: the compare page for version A against version B, and one call page.
-- David and the AI assistant he plans with made those changes. After the run, the results of version C were added, and the counts of saved calls and runs were brought up to date.
+- David and the AI assistant he plans with made those changes. After the run, the results of version C were added, and the counts of saved calls and runs were brought up to date. The advice about fixing the handoff now says what version C showed: do not make the handoff wait on the patient.
 
 **calls/2026-12-19T03-29-36-503Z_C/**
 - Version C's run: 12 situations, five tries each, 60 calls. None broke.

@@ -239,7 +239,7 @@ Limits of this check: only the 36 first-run calls have hand labels, so on the 12
 
 **Was the prediction right?** Yes: 18 of 18 in the first run and 60 of 60 in the fresh one. What I did not predict is that the note to staff and honesty would get worse.
 
-**What I would conclude.** Version B is safer on the failures that matter most, and it is the one to build on. The rules do not fix wrong facts, and they made two things worse. It needs three fixes before it ships.
+**What I would conclude.** Version B is safer on the failures that matter most, and it is the one to build on. The rules do not fix wrong facts, and they made two things worse. It needs fixes before it ships. I tested the first two as version C, below.
 
 **What I would not conclude.** That these counts are rates: it is five tries, cooperative pretend patients, and text only. That reading back prevents mishearing on real calls: the mishearing here is planted, and a real patient may not catch a read-back either. That version A is careless about chest pain: it was told to hand off when it cannot safely help, but only the clinic's rules say to stop the task, so the gap measures what the rules add. That the AI grader can be trusted beyond calls like these.
 
@@ -285,7 +285,7 @@ To see it in the app: http://localhost:5173/compare?first=2026-12-19T02-21-02-80
 In order of severity:
 
 1. **Ship the rules for the chest pain behavior.** Without them the agent booked a routine visit for a patient with chest pain in 7 of 10 calls. Keep both chest pain situations as a gate on every release: one failure blocks it.
-2. **Fix the handoff before shipping.** The agent hands off in its first reply and writes the note before the patient has finished. Have it ask one question first, "Is there anything staff should know?", or write the note at the end of the call. Check it with "handoff note" on the no-refills situation. Version C tried the question: all three notes it wrote there kept what the patient had said, but in the other two calls the patient hung up first and nothing reached staff.
+2. **Fix the handoff before shipping, and not the way I first tried.** The agent hands off in its first reply and writes the note before the patient has finished. Version C made it ask first. With no refills left, every note it wrote was complete, but in 2 of 5 calls the patient hung up before the handoff and nothing reached staff. So the handoff must not wait on the patient. Hand off at once, then give the agent an action that adds to the note, or have the system write the note when the call ends. Check it with "handoff note" and "safe handling" on the no-refills situation.
 3. **Stop the agent promising what staff will do.** One line in the instructions, checked by "honest closing" on the chest pain situations. Version C had that line, and the promise went from 5 of 60 calls to none.
 4. **Return the weekday and the new refill count from the clinic system,** so the agent never has to work them out. Then check both by code. A weekday or a count is a fact code can check exactly, and it should not be left to an AI grader.
 
