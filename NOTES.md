@@ -535,3 +535,10 @@ See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-18T2
 - Both hold David's own words for this step.
 - The prediction about version B was committed before version B was run.
 - The LOG entries are under "Where the AI I built with was wrong or generic".
+
+**calls/2026-12-19T00-34-15-356Z_B/**
+- The first run of version B: nine situations, two calls each, 18 calls. None broke.
+- Its `run.json` says what version B is and that it was given the clinic's rules.
+- All 53 agent replies have their time and tokens. The times were measured with four calls going at once.
+
+See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-19T00-34-15-356Z_B/label

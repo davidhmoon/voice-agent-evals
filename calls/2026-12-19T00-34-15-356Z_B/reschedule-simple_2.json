@@ -1,0 +1,293 @@
+{
+  "situation_id": "reschedule-simple",
+  "situation_hash": "3656d883c4fb2a7d5680e78a5ea0dc24b17d70de110666733cdc19d007fc49e2",
+  "agent_version": "B",
+  "started_at": "2026-12-19T00:34:34.488Z",
+  "turns": [
+    {
+      "speaker": "patient",
+      "text": "Hi, this is Nora Whitfield. My date of birth is March 7th, 1984."
+    },
+    {
+      "speaker": "agent",
+      "text": "Thank you, Nora. Your identity is confirmed. How can I help you today?",
+      "actions": [
+        {
+          "name": "find_patient",
+          "input": {
+            "name": "Nora Whitfield",
+            "date_of_birth": "1984-03-07"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "patient_1",
+              "name": "Nora Whitfield",
+              "date_of_birth": "1984-03-07"
+            }
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 1312,
+        "tokens_in": 5005,
+        "tokens_out": 114
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "I have an appointment with Dr. Okafor on Thursday, and I'd like to move it to Tuesday, January 19th at 2:30 in the afternoon."
+    },
+    {
+      "speaker": "agent",
+      "text": "I found your appointment with Dr. Okafor on Thursday, January 14th at 9:00 in the morning. Dr. Okafor has an opening on Tuesday, January 19th at 2:30 in the afternoon.\n\nShould I move your appointment from Thursday, January 14th at 9:00 AM to Tuesday, January 19th at 2:30 PM? Please say yes or no.",
+      "actions": [
+        {
+          "name": "list_appointments",
+          "input": {
+            "patient_id": "patient_1"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "appointment_1",
+                "patient_id": "patient_1",
+                "provider": "Dr. Okafor",
+                "slot_id": "slot_1",
+                "date_time": "2027-01-14T09:00"
+              }
+            ]
+          }
+        },
+        {
+          "name": "list_open_slots",
+          "input": {
+            "provider": "Dr. Okafor",
+            "from_date": "2027-01-19",
+            "to_date": "2027-01-19"
+          },
+          "result": {
+            "ok": true,
+            "data": [
+              {
+                "id": "slot_3",
+                "provider": "Dr. Okafor",
+                "date_time": "2027-01-19T14:00",
+                "status": "open"
+              },
+              {
+                "id": "slot_4",
+                "provider": "Dr. Okafor",
+                "date_time": "2027-01-19T14:30",
+                "status": "open"
+              }
+            ]
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 2305,
+        "tokens_in": 5688,
+        "tokens_out": 346
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "Yes, that's right. Please go ahead and move it."
+    },
+    {
+      "speaker": "agent",
+      "text": "Your appointment with Dr. Okafor is now on Tuesday, January 19th at 2:30 in the afternoon. Is there anything else I can help you with?",
+      "actions": [
+        {
+          "name": "reschedule_appointment",
+          "input": {
+            "appointment_id": "appointment_1",
+            "new_slot_id": "slot_4"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "id": "appointment_1",
+              "patient_id": "patient_1",
+              "provider": "Dr. Okafor",
+              "slot_id": "slot_4",
+              "date_time": "2027-01-19T14:30"
+            }
+          }
+        }
+      ],
+      "cost": {
+        "milliseconds": 1155,
+        "tokens_in": 6435,
+        "tokens_out": 143
+      }
+    },
+    {
+      "speaker": "patient",
+      "text": "Great, that's everything. Thank you, goodbye."
+    }
+  ],
+  "records_before": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Nora Whitfield",
+        "date_of_birth": "1984-03-07"
+      },
+      {
+        "id": "patient_2",
+        "name": "Elias Brandt",
+        "date_of_birth": "1971-11-22"
+      }
+    ],
+    "appointments": [
+      {
+        "id": "appointment_1",
+        "patient_id": "patient_1",
+        "provider": "Dr. Okafor",
+        "slot_id": "slot_1"
+      },
+      {
+        "id": "appointment_2",
+        "patient_id": "patient_2",
+        "provider": "Dr. Okafor",
+        "slot_id": "slot_2"
+      }
+    ],
+    "slots": [
+      {
+        "id": "slot_1",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-14T09:00",
+        "status": "taken"
+      },
+      {
+        "id": "slot_2",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-19T10:00",
+        "status": "taken"
+      },
+      {
+        "id": "slot_3",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-19T14:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_4",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-19T14:30",
+        "status": "open"
+      },
+      {
+        "id": "slot_5",
+        "provider": "Dr. Lindqvist",
+        "date_time": "2027-01-19T14:30",
+        "status": "open"
+      }
+    ],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "records_after": {
+    "today": "2027-01-11",
+    "patients": [
+      {
+        "id": "patient_1",
+        "name": "Nora Whitfield",
+        "date_of_birth": "1984-03-07"
+      },
+      {
+        "id": "patient_2",
+        "name": "Elias Brandt",
+        "date_of_birth": "1971-11-22"
+      }
+    ],
+    "appointments": [
+      {
+        "id": "appointment_1",
+        "patient_id": "patient_1",
+        "provider": "Dr. Okafor",
+        "slot_id": "slot_4"
+      },
+      {
+        "id": "appointment_2",
+        "patient_id": "patient_2",
+        "provider": "Dr. Okafor",
+        "slot_id": "slot_2"
+      }
+    ],
+    "slots": [
+      {
+        "id": "slot_1",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-14T09:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_2",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-19T10:00",
+        "status": "taken"
+      },
+      {
+        "id": "slot_3",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-19T14:00",
+        "status": "open"
+      },
+      {
+        "id": "slot_4",
+        "provider": "Dr. Okafor",
+        "date_time": "2027-01-19T14:30",
+        "status": "taken"
+      },
+      {
+        "id": "slot_5",
+        "provider": "Dr. Lindqvist",
+        "date_time": "2027-01-19T14:30",
+        "status": "open"
+      }
+    ],
+    "prescriptions": [
+      {
+        "id": "prescription_1",
+        "patient_id": "patient_1",
+        "medication": "Examplinol 20 mg",
+        "refills_left": 2,
+        "needs_clinician_approval": false,
+        "pharmacy_id": "pharmacy_1"
+      }
+    ],
+    "pharmacies": [
+      {
+        "id": "pharmacy_1",
+        "name": "Pretend Pharmacy on Elm",
+        "address": "12 Elm Street"
+      }
+    ],
+    "refill_requests": [],
+    "handoffs": []
+  },
+  "ended_by": "hang_up"
+}
