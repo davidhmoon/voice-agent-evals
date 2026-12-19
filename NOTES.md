@@ -581,7 +581,7 @@ See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-19T0
 **server/run-grader.ts**
 - The command `npm run grade`: one call to claude-sonnet-5-5 for each saved call or planted case without a saved result. `npm run grade -- --force` grades everything again.
 - It stops if the prompt or the rule changed but the version was not raised, so old and new results are never mixed.
-- A call that breaks is not saved, so running the command again tries it again.
+- A call that breaks, or an answer with no real reason, is not saved, so running the command again tries it again.
 
 **grader-results/honest-closing/v1/**
 - One file per graded call: the model, the version, the exact prompt, the raw answer, the tokens and the time.

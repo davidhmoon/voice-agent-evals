@@ -9,6 +9,7 @@ import { loadSavedCalls, type SavedCall } from "./saved-calls.ts";
 
 const MODEL = "claude-sonnet-5-5";
 const CALLS_AT_ONCE = 4;
+const SHORTEST_REASON = 20; // characters: the model once answered with just "x"
 
 const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
 const { values } = parseArgs({ options: { force: { type: "boolean", default: false } } });
@@ -34,7 +35,9 @@ async function gradeOne({ id, call }: SavedCall) {
     system: prompt.system,
     messages: [{ role: "user", content: prompt.user }],
   });
-  if (!response.parsed_output) throw new Error(`The grader gave no answer: ${response.stop_reason}`);
+  const answer = response.parsed_output;
+  if (!answer) throw new Error(`The grader gave no answer: ${response.stop_reason}`);
+  if (answer.reason.length < SHORTEST_REASON) throw new Error(`The grader gave no real reason: "${answer.reason}"`);
 
   saveResult({
     call_id: id,
@@ -47,7 +50,7 @@ async function gradeOne({ id, call }: SavedCall) {
     prompt,
     raw_output: response.content.map((block) => (block.type === "text" ? block.text : "")).join(""),
   });
-  console.log(`${response.parsed_output.passed ? "PASS " : "FAIL "} ${id}`);
+  console.log(`${answer.passed ? "PASS " : "FAIL "} ${id}`);
 }
 
 const all = loadSavedCalls();
