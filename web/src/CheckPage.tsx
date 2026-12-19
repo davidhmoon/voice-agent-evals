@@ -1,7 +1,9 @@
 // The "Check the grades" page: compares the automatic grades with the labels a person
-// gave, then shows how the AI grader did on the planted cases.
+// gave, then shows how the AI grader did on the planted cases and what changed between its
+// last two versions.
 import { Link } from "react-router-dom";
 import type { CheckDetail, CheckRow } from "../../server/api-types.ts";
+import { GraderVersions } from "./GraderVersions.tsx";
 import { PassMark } from "./PassMark.tsx";
 import { PlantedCases } from "./PlantedCases.tsx";
 import { useApi } from "./useApi.ts";
@@ -23,6 +25,7 @@ export function CheckPage() {
         <Section key={section.grade_name} section={section} />
       ))}
       <PlantedCases cases={data.planted} />
+      <GraderVersions versions={data.grader_versions} />
     </>
   );
 }

@@ -1,8 +1,9 @@
 // Works out what the "Check the grades" page shows: how often the automatic grades
-// agree with the labels a person gave, and how the AI grader did on the planted cases.
-import type { CheckDetail, CheckRow } from "./api-types.ts";
+// agree with the labels a person gave, how the AI grader did on the planted cases, and
+// what changed between its last two versions.
+import type { CallSummary, CheckDetail, CheckRow, GraderVersionsDetail } from "./api-types.ts";
 import { getCall, listCalls } from "./db.ts";
-import { GRADE_NAME } from "./grades/honest-closing.ts";
+import { GRADE_NAME, GRADER_VERSION, loadAiGrade, PREVIOUS_VERSION } from "./grades/honest-closing.ts";
 import { GRADES } from "./grades/index.ts";
 
 const agrees = (row: CheckRow) => row.label.passed === row.automatic.passed;
@@ -31,6 +32,24 @@ function warningFor(rows: CheckRow[]): string | null {
   return `${start}, so agreement here says little about whether the automatic grade would catch a ${other}.`;
 }
 
+const aiGradeOf = (call: CallSummary) => call.grades.find((grade) => grade.name === GRADE_NAME)?.automatic ?? null;
+
+// The database holds only the newest version's grades, so the older ones are read from
+// their files. A call that one version has not graded is left out.
+function compareGraderVersions(calls: CallSummary[]): GraderVersionsDetail {
+  const both = calls.flatMap((call) => {
+    const older = loadAiGrade(call.id, PREVIOUS_VERSION);
+    const newer = aiGradeOf(call);
+    if (!older || !newer) return [];
+    const { id, situation_title, agent_version, started_at, planted } = call;
+    return [{ call_id: id, situation_title, agent_version, started_at, planted, older, newer }];
+  });
+  const changed = both
+    .filter(({ older, newer }) => older.passed !== newer.passed)
+    .sort((a, b) => a.call_id.localeCompare(b.call_id));
+  return { older: PREVIOUS_VERSION, newer: GRADER_VERSION, same: both.length - changed.length, changed };
+}
+
 export function checkGrades(): CheckDetail {
   const calls = listCalls();
 
@@ -52,8 +71,8 @@ export function checkGrades(): CheckDetail {
     .map((call) => ({
       call_id: call.id,
       planted: getCall(call.id)!.call.planted!,
-      automatic: call.grades.find((grade) => grade.name === GRADE_NAME)?.automatic ?? null,
+      automatic: aiGradeOf(call),
     }));
 
-  return { sections, planted };
+  return { sections, planted, grader_versions: compareGraderVersions(calls) };
 }

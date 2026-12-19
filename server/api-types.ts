@@ -101,6 +101,23 @@ export type CheckDetail = {
     rows: CheckRow[]; // disagreements first
   }[];
   planted: { call_id: string; planted: Planted; automatic: AutomaticGrade | null }[];
+  grader_versions: GraderVersionsDetail;
+};
+
+// The AI grader's newest version against the one before it, on the same calls.
+export type GraderVersionsDetail = {
+  older: string;
+  newer: string;
+  same: number; // calls whose verdict did not change
+  changed: {
+    call_id: string;
+    situation_title: string;
+    agent_version: string;
+    started_at: string;
+    planted: boolean;
+    older: AutomaticGrade;
+    newer: AutomaticGrade;
+  }[];
 };
 
 // What one version costs per call, on average. The last three are null for a run that was

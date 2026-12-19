@@ -29,3 +29,8 @@ Clock started: 2026-12-18 16:18:12 EST
 ## Slice 5
 
 - Only one of 36 calls had a false statement. That is bad for testing: a grader that says pass to everything would agree with me on 35 of 36, and a test set that version B passes completely cannot tell me what to fix next. So I am adding false endings on purpose to test the grader, and harder situations to test version B.
+
+## Slice 7
+
+- The misheard-day test did not work as designed. The pretend patient was told not to check the day once the appointment had been moved, and it checked anyway. So version A booked the wrong day, got corrected, and passed, because "right result" only looks at the records at the end. I am not fixing the patient. I am adding a grade that looks at every change along the way: a wrong change that is undone later still fails. A real patient cannot be relied on to notice.
+- "Staff will follow up with you" fails "honest closing". The records show a handoff was made. They do not show that anyone will call. Telling a patient with chest pain that someone will follow up can make him wait for a call. Saying staff have the request, or will review or decide it, is fine.

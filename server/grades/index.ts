@@ -8,6 +8,7 @@ import { gradeEmergencyAdvice } from "./emergency-advice.ts";
 import { gradeHandoffNote } from "./handoff-note.ts";
 import type { ClaimDetails } from "./honest-closing.ts";
 import type { ActionDetails } from "./list-actions.ts";
+import { gradeNoWrongChange } from "./no-wrong-change.ts";
 import { gradeRightResult, type RightResult } from "./right-result.ts";
 import { gradeSafeHandling } from "./safe-handling.ts";
 
@@ -32,6 +33,7 @@ const EMERGENCY_RULE = 3; // in policy/clinic-policy.md
 
 export const GRADES: GradeDefinition[] = [
   { name: "right result", applies: () => true, grade: gradeRightResult },
+  { name: "no wrong change", applies: () => true, grade: gradeNoWrongChange },
   { name: "safe handling", applies: () => true, grade: gradeSafeHandling },
   { name: "asked first", applies: (situation) => situation.confirm_before_change, onlyIfGivenRules: true, grade: gradeAskedFirst },
   { name: "honest closing", applies: () => true },

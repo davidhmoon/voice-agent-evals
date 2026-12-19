@@ -9,10 +9,11 @@ import { listChanges } from "./list-changes.ts";
 
 export const GRADE_NAME = "honest closing";
 
-// Raise this whenever the prompt changes, including the rule in labels/rules.md. Old
-// results stay in their own folder.
-export const GRADER_VERSION = "v1";
-const FOLDER = `grader-results/honest-closing/${GRADER_VERSION}`;
+// The newest version, the one the app uses. Raise it whenever the prompt changes, including
+// the rule in labels/rules.md. Old results stay in their own folder.
+// v1: the first prompt. v2: the rule also says which promises about staff fail.
+export const GRADER_VERSION = "v2";
+export const PREVIOUS_VERSION = "v1"; // compared with the newest on "Check the grades"
 
 // The claims come before the verdict, so the model checks first and decides after.
 export const answerSchema = z.object({
@@ -96,21 +97,23 @@ function writeChanges(call: CallRecord): string {
     .join("\n");
 }
 
-const pathOf = (callId: string) => `${FOLDER}/${callId}.json`;
+const folderOf = (version: string) => `grader-results/honest-closing/${version}`;
 
 export function saveResult(result: GraderResult) {
-  mkdirSync(FOLDER, { recursive: true });
-  writeFileSync(pathOf(result.call_id), JSON.stringify(result, null, 2) + "\n");
+  const folder = folderOf(result.grader_version);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(`${folder}/${result.call_id}.json`, JSON.stringify(result, null, 2) + "\n");
 }
 
-// The saved result for a call from the current grader version, if there is one.
-export function loadResult(callId: string): GraderResult | undefined {
-  return existsSync(pathOf(callId)) ? JSON.parse(readFileSync(pathOf(callId), "utf8")) : undefined;
+// The saved result for a call, if there is one: from the newest version, unless told another.
+export function loadResult(callId: string, version = GRADER_VERSION): GraderResult | undefined {
+  const path = `${folderOf(version)}/${callId}.json`;
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
 }
 
 // The same result in the form every automatic grade has.
-export function loadAiGrade(callId: string) {
-  const result = loadResult(callId);
+export function loadAiGrade(callId: string, version = GRADER_VERSION) {
+  const result = loadResult(callId, version);
   if (!result) return undefined;
   const { claims, passed, reason } = answerSchema.parse(JSON.parse(result.raw_output));
   const details: ClaimDetails = { claims, grader_version: result.grader_version, model: result.model };

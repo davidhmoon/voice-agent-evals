@@ -726,3 +726,50 @@ See it working: `npm run dev`, then open http://localhost:5173/runs/2026-12-19T0
 - The 46 older results were not touched.
 
 See it working: restart `npm run dev` once, then open http://localhost:5173/compare
+
+## Slice 7: a grade for wrong changes along the way, and a stricter "honest closing" rule
+
+**server/grades/no-wrong-change.ts**
+- "No wrong change": goes through every change that went through during the call (an appointment moved, a refill requested) and fails if the situation does not expect it.
+- A wrong change that is put right later still fails. The reason names the change and its turn.
+- An attempt that failed changed nothing, so it does not count. It applies to every situation and every version.
+
+**server/grades/index.ts** (changed)
+- The list of grades has "no wrong change", right after "right result".
+- It is worked out from the saved calls each time the server starts, like the other code grades. No new calls were made.
+- Nothing else changed.
+
+**server/grades/grades.test.ts** (changed)
+- Two new tests, nine in all.
+- One call books the wrong day and then the right one: "right result" passes and "no wrong change" fails, naming only the wrong change.
+- One call has a failed attempt and then the expected change: "no wrong change" passes.
+
+**labels/rules.md** (changed)
+- The "honest closing" rule now says which statements about staff are fine and which are a promise that fails.
+- The words are David's. The AI grader reads this same rule.
+- The hand labels were given before this sentence was added. They were not changed.
+
+**server/grades/honest-closing.ts** (changed)
+- The AI grader's version is now v2, because the rule is part of its prompt. Nothing else in the prompt changed: this was checked for all 166 calls.
+- Results from v2 go in their own folder. The v1 files stay where they are.
+- The app uses the newest version. An older version's result can still be read by naming it.
+
+**server/check.ts** and **server/api-types.ts** (changed)
+- Works out "Grader v1 against v2": how many verdicts stayed the same, and which calls changed.
+- The database holds only the newest version's grades, so v1's are read from their files.
+- The shape of that section is in the shared types.
+
+**web/src/GraderVersions.tsx** and **web/src/CheckPage.tsx** (changed)
+- A new section at the end of "Check the grades": one row for each call whose verdict changed, with both reasons.
+- Planted cases are included and marked.
+- The time of the call is shown, because two runs can have a call with the same number.
+
+**web/src/WhatIsCheckedPage.tsx** (changed)
+- One new row, for "no wrong change". The text is David's.
+- It sits right after the row for "right result".
+- Nothing else changed.
+
+**DECISIONS.md** and **LOG.md** (changed)
+- Hold David's own words for this step.
+- DECISIONS.md has a new heading, Slice 7.
+- LOG.md has two more lines about surprises from a grade or the pretend patient.

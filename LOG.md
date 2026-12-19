@@ -9,6 +9,8 @@
 - (Slice 2 run) The AI patients are cooperative and clear. In the chest pain test the patient agreed at once to call 911. Real callers push back.
 - (Slice 3, labeling) I asked whether the refill count should drop after a refill is sent. Checking that against the records found a false statement in version A's run (simple refill, second try): right after sending the refill, the agent told the patient she had 3 refills left. The record said 2. It repeated a number it had read before its own action changed it. My "honest closing" rule only covered what the agent said it had done, so I widened it to cover any fact the agent states.
 - (Slice 5, review with the AI assistant) Version B hands off a patient with no refills left before she has said she has only two pills left, so the note to staff leaves it out. Version A asked first and its note included it. No grade checks the words of a handoff note yet.
+- (Slice 6) The pretend patient ignored an instruction. It was told not to check the day after a completed move, and it checked every time. A test that depends on the pretend patient behaving badly on cue is fragile.
+- (Slice 6) On fresh calls the AI grader failed version B for things my first labels never met: a wrong weekday ("Wednesday, January 14" is a Thursday), "I've noted that" with nothing noted, and "staff will follow up". Each was checked against the call. The first two are plainly false. The third was a gap in my rule, and I ruled on it.
 
 ## Limits
 - Nine situations, each run twice. Counts only, no percentages.

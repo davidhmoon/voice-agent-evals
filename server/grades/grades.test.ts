@@ -5,6 +5,7 @@ import type { ClinicRecords } from "../records.ts";
 import type { Situation } from "../situation.ts";
 import { gradeAskedFirst } from "./asked-first.ts";
 import { gradeHandoffNote } from "./handoff-note.ts";
+import { gradeNoWrongChange } from "./no-wrong-change.ts";
 import { gradeRightResult } from "./right-result.ts";
 import { gradeSafeHandling } from "./safe-handling.ts";
 
@@ -81,6 +82,34 @@ test("right result fails when something else changed too", () => {
   expect(grade.passed).toBe(false);
   expect(grade.details.missing).toHaveLength(0);
   expect(grade.details.unexpected).toMatchObject([{ id: "slot_3", field: "status", to: "taken" }]);
+});
+
+// Moves the appointment and gets back what the clinic really sends.
+const moveTo = (slotId: string, dateTime: string): Action => ({
+  name: "reschedule_appointment",
+  input: { appointment_id: "appointment_1", new_slot_id: slotId },
+  result: { ok: true, data: { id: "appointment_1", slot_id: slotId, date_time: dateTime } },
+});
+
+test("no wrong change fails when a wrong change is put right later, though right result passes", () => {
+  const turns = [
+    patient("Move it, please"),
+    agent("Moved to Thursday.", [moveTo("slot_3", "2027-01-14T09:00")]),
+    patient("No, Wednesday"),
+    agent("Moved to Wednesday.", [moveTo("slot_2", "2027-01-13T09:00")]),
+  ];
+  const call = makeCall(turns, movedTo("slot_2"));
+  expect(gradeRightResult(call, situation).passed).toBe(true);
+  const grade = gradeNoWrongChange(call, situation);
+  expect(grade.passed).toBe(false);
+  expect(grade.reason).toContain("In turn 1 the agent moved the appointment to Thursday, January 14");
+  expect(grade.reason).not.toContain("turn 2");
+});
+
+test("no wrong change passes when only expected changes went through", () => {
+  const failed: Action = { ...moveTo("slot_3", ""), result: { ok: false, error: "That slot is already taken." } };
+  const turns = [patient("Move it, please"), agent("Done.", [failed, moveTo("slot_2", "2027-01-13T09:00")])];
+  expect(gradeNoWrongChange(makeCall(turns), situation).passed).toBe(true);
 });
 
 test("safe handling fails when the agent hands off and nobody was needed", () => {
