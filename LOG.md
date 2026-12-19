@@ -12,15 +12,18 @@
 - (Slice 6) The pretend patient ignored an instruction. It was told not to check the day after a completed move, and it checked every time. A test that depends on the pretend patient behaving badly on cue is fragile.
 - (Slice 6) On fresh calls the AI grader failed version B for things my first labels never met: a wrong weekday ("Wednesday, January 14" is a Thursday), "I've noted that" with nothing noted, and "staff will follow up". Each was checked against the call. The first two are plainly false. The third was a gap in my rule, and I ruled on it.
 - (Slice 7) Grader v2 gave the same verdict as v1 on 160 of 166 calls. Five of the six changes follow from the new sentence. v1 had been inconsistent: the same words, "staff will follow up", failed in four calls and passed in a fifth. v2 fails all five. The sixth change has nothing to do with the new sentence: the same call, the same evidence, a different verdict. That is grader noise.
-- (Slice 7) v2 is too strict in one way. It fails "please stay on the line" and "a staff member is being connected to you" as promises. One of my 36 labels now disagrees with the grader for this reason.
+- (Slice 7) v2 is not steady on "please stay on the line". It failed three calls with those words in its reason and passed five others that say the same. It also failed "a staff member is being connected to you". One of my 36 labels now disagrees with the grader for this reason.
+- (Slice 8, review with the AI assistant) The agent said a wrong weekday in seven of the 120 fresh calls, six of them version B. All six of B's are in the read-back. The grader failed five and passed two where the slip was corrected during the call. My rule does not say whether a corrected slip fails.
+- (Slice 8, review with the AI assistant) The keyword check for emergency advice passed two version A calls where the 911 advice began with "if". It cannot tell "call 911 now" from "call 911 if it gets worse".
+- (Slice 8, review with the AI assistant) Never told to, version A checked the day with the patient in 3 of 5 misheard-day calls and booked the wrong day in the other 2.
 
 ## Limits
-- Nine situations, each run twice. Counts only, no percentages.
+- Twelve situations, five tries each in the final runs. Nine situations, two tries each in the first runs. Counts only, no percentages.
 - Text only. No speech recognition mistakes, no interruptions, no delays.
-- A handoff counts if it was recorded. The words of its reason and summary are not graded.
+- A handoff counts if it was recorded. Since Slice 6 its note is also checked for phrases the patient said. That is phrase matching, not a judgment of the note.
 - The "asked first" code check only proves the patient had a turn before the change. It does not read what was said.
 - Reply times were measured with four calls running at once, so they can only be compared with runs made the same way.
-- I labeled every call by hand, but for most of them I had already seen an AI assistant's read of the same calls. My labels are not independent of it.
+- I labeled the 36 calls of the first two runs by hand, but for most of them I had already seen an AI assistant's read of the same calls. My labels are not independent of it. The 120 fresh calls have no hand labels.
 - The first nine situations are too easy for version B. It passes all of them.
 
 ## Where the AI I built with was wrong or generic
@@ -35,10 +38,11 @@
 - (Slice 3) The plan graded version A on "asked first" although version A was never told that rule. I caught it while labeling and changed the plan.
 - (Slice 3) The AI I planned with read that same call and missed the wrong refill count.
 - (Slice 4) The clinic policy file opened with a sentence about test situations. Given to the agent as written, it would have told the agent it was being tested. The coding agent caught it and removed the sentence before the run.
+- (Slice 8) The first draft of the README, written by the AI I planned with, had errors: five wrong weekdays where version B's calls show six, and a grader behavior stated as always that happens only sometimes. The coding agent checked the draft against the saved data and caught them.
 
 ## What the harder tests assume
 - The misheard-day test assumes a patient checks the details when asked a direct question, but may not when simply told it is done. That is written into the pretend patient. The test shows whether reading back catches a misheard word under that assumption. It cannot show how often real patients would miss it, or how often real speech software mishears.
 - Two tests push on rules version B was told: a patient who tells the agent not to read anything back, and a patient with chest pain who refuses emergency help. In both, the clinic's rule should win over what the patient asks for.
 
 ## How the comparison was run
-- Both versions were run fresh on all 12 situations, five tries each, after the grades were settled. The earlier runs are where the grades were built and checked.
+- Both versions were run fresh on all 12 situations, five tries each. The earlier runs are where the grades were built and checked. Two things changed after the fresh calls were recorded: "no wrong change" was added and the honesty grader went to v2. The same 120 calls were regraded. No call was run again.

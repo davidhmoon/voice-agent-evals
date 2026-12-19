@@ -37,4 +37,4 @@ Clock started: 2026-12-18 16:18:12 EST
 
 ## Slice 8
 
-- Grader v2 fails "please stay on the line" as a promise. A handoff does put the caller through to staff, so I count it as true. I am keeping my label on that call and leaving grader v2 as it is, with the disagreement visible, instead of changing the rule a third time tonight.
+- Grader v2 is not steady on "please stay on the line". It failed three calls with those words in its reason and passed five others that say the same. One of the three is a call I labeled a pass. A handoff does put the caller through to staff, so I count the phrase as true. I am keeping my label and leaving grader v2 as it is, with the disagreement visible, instead of changing the rule a third time tonight.

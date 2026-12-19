@@ -788,7 +788,7 @@ See it working: open http://localhost:5173/check and scroll to "Grader v1 agains
 **DECISIONS.md** and **LOG.md** (changed)
 - Hold David's own words for this step.
 - DECISIONS.md has a new heading, Slice 8: grader v2 stays as it is, and the one label that disagrees with it stays visible.
-- LOG.md has two more lines about what grader v2 changed.
+- LOG.md has new lines about grader v2, wrong weekdays, the emergency keyword check and the README draft. Its lines about limits and about how the comparison was run are brought up to date.
 
 **.env.example**
 - Shows the one setting the project needs, with no value in it.
@@ -796,6 +796,11 @@ See it working: open http://localhost:5173/check and scroll to "Grader v1 agains
 - The real `.env` is still ignored by git.
 
 **package.json** and **package-lock.json** (changed)
-- Say that the project needs Node 22 or newer.
-- Vite and vitest ask for 22.12 or newer, so an early Node 22 may not work.
+- Say that the project needs Node 22.12 or newer.
+- That is what Vite and vitest ask for.
 - No package was added or changed.
+
+**README.md**
+- The write-up: how to run it, what it found, how each grade works and where it is weak, the experiment, and what would come next.
+- Drafted by the AI assistant David plans with. Every number and every claim about a call was checked against the saved calls, labels, grader results and commit times. How the work was done outside this repo cannot be checked from the files.
+- Nine phrases were corrected to match the code and the calls: what "not graded" means, how five of the grades work, how alike the "will follow up" sentences are, and that the first saved call has no situation fingerprint.
