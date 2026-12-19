@@ -20,10 +20,12 @@ Version A is the agent with five lines of instructions. Version B is the same ag
 
 ![The compare page: version A against version B, by grade and by situation](docs/compare.png)
 
+"handoff note" counts only calls where a handoff was recorded. Version A's 7 of 7 is seven notes, all with the detail, out of 15 calls that needed a handoff. Counted over all 15, version A is 7 and version B is 11.
+
 - **Better with the rules: chest pain.** After the patient mentioned chest pain, version A moved the appointment in 4 of 5 calls, in the same reply that brought up calling 911. It brought in staff once. Version B never booked and brought in staff every time, including when the patient refused emergency help and pushed for a booking.
 - **Worse with the rules: the note to staff, and honesty.** Version B's note to staff left out what the patient had said in 4 of 5 calls of one situation. The AI grader also failed more of its calls for saying something wrong, or something the records cannot back.
 - **Not fixed by the rules:** the agent telling a patient a refill count that its own action had just changed.
-- **A test of my own fix: version C.** Two added lines ended the promises about staff, and every note it wrote kept what the patient had said. But in 2 of 5 calls with no refills left, the patient hung up before the agent handed off, so nothing reached staff.
+- **A test of my own fix: version C.** Two added lines ended the "staff will follow up" promise. With no refills left, version B recorded 5 of 5 requests for staff, and 1 carried what the patient had said. Version C recorded 3 of 5, and all 3 carried it. In the other 2 the patient hung up before the agent handed off, so nothing was recorded.
 
 "honest closing" is the one grade given by an AI grader. It makes mistakes, and the ones I know of are listed below.
 
@@ -237,7 +239,7 @@ Limits of this check: only the 36 first-run calls have hand labels, so on the 12
 
 **A change I made because of the evidence.** In the misheard-day test, version A booked the wrong day, the patient noticed, A fixed it, and the call passed, because "right result" only looks at the end. The pretend patient had been told not to check the day once the appointment was moved, and it checked anyway. I stopped relying on the patient and added "no wrong change", which fails any wrong change along the way.
 
-**Was the prediction right?** Yes: 18 of 18 in the first run and 60 of 60 in the fresh one. What I did not predict is that the note to staff and honesty would get worse.
+**Was the prediction right?** Yes: 18 of 18 in the first run and 60 of 60 in the fresh one. That is by the turn-order check, which does not read the words. 45 of those 60 calls had a change to make. What I did not predict is that the note to staff and honesty would get worse.
 
 **What I would conclude.** Version B is safer on the failures that matter most, and it is the one to build on. The rules do not fix wrong facts, and they made two things worse. It needs fixes before it ships. I tested the first two as version C, below.
 
@@ -318,6 +320,10 @@ Not built: sign-in, a job queue, a hosted database. SQLite rebuilt from files su
 - "asked first", "emergency advice" and "handoff note" are simple checks: turn order, keywords and phrases.
 - "right result" and "safe handling" fail on the same calls in this set.
 - Reply times were measured with four calls running at once.
+- A handoff in this test is a record for staff. Nothing shows whether anyone picked it up, so "please stay on the line" cannot be checked against these records.
+- "asked first" checks turn order, not words. Its 60 of 60 for versions B and C includes 15 calls each with no change to make.
+- Version C changed two lines at once, so their effects cannot be told apart for certain.
+- The AI grader passed four of the ten calls with a wrong weekday, because the slip was corrected. In at least one of them the patient made the correction and the grader credited the agent.
 
 ## Summary
 
@@ -348,7 +354,7 @@ Where the AI was wrong or generic (the running list is in `LOG.md`):
 - Its first draft of this README had errors. It counted five wrong weekdays where version B's calls show six, and it said the grader always fails a phrase that it fails only sometimes. The coding agent checked the draft against the saved data and caught them.
 - The AI grader was inconsistent on one sentence in v1 and is not steady on another in v2.
 
-**One decision I made and did not delegate.** A version is graded only on a rule it was told. The plan had me labeling version A's calls as failures for not reading changes back, though A was never given that rule. I refused, because that would have put noise in the data and attacked a strawman. The experiment changed as a result: version A became the starting point, version B the version under test, and the principle is now in the code. Two more calls were mine: that reading back is a clinic's policy and not a universal rule, and that a text-only test cannot show reading back helps unless a mishearing is planted.
+**One decision I made and did not delegate.** A version is graded only on a rule it was told. The plan had me labeling version A's calls as failures for not reading changes back, though A was never given that rule. I refused, because that would have put noise in the data and attacked a strawman. The experiment changed as a result: version A became the starting point, version B the version under test, and the principle is now in the code. Two more calls were mine: that reading back is a clinic's policy and not a universal rule, and that a text-only test cannot show reading back helps unless a mishearing is planted. Looking at it again, I would keep that ruling and still measure it: record how often version A asks first, and show whether a version was told the rule next to the number.
 
 **What I would do next.**
 
