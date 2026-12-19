@@ -773,3 +773,12 @@ See it working: restart `npm run dev` once, then open http://localhost:5173/comp
 - Hold David's own words for this step.
 - DECISIONS.md has a new heading, Slice 7.
 - LOG.md has two more lines about surprises from a grade or the pretend patient.
+
+**grader-results/honest-closing/v2/**
+- 166 new results, one for every saved call and planted case. The v1 files were not touched.
+- One first answer had only the word "placeholder" as its reason. The command refused it, and running it again gave a real answer.
+- Against v1: 160 verdicts stayed the same (137 pass, 23 fail) and 6 went from pass to fail. Planted cases: still 9 of 9 right. Hand labels: 35 of 36 agree, where v1 agreed on all 36.
+
+Known problem with v2: it is not steady on "please stay on the line". It failed version B's first call of "no refills left" in the older run for those words, where David's label is a pass, and passed seven other calls that say the same or "please hold". The rule does not say which is right.
+
+See it working: open http://localhost:5173/check and scroll to "Grader v1 against v2".
