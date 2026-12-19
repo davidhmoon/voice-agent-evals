@@ -8,7 +8,7 @@ import type { Label } from "./labels.ts";
 import { loadSituation, type Situation } from "./situation.ts";
 import { type AgentVersion, findVersion } from "./versions.ts";
 
-export const db = new Database("evals.db");
+export const db = new Database(process.env.VITEST ? ":memory:" : "evals.db");
 
 // Empties every table by dropping and recreating it, so a changed column here never
 // clashes with an old database file.

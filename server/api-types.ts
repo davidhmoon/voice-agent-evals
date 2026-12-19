@@ -3,6 +3,7 @@
 import type { CallError, CallRecord, Planted, Run } from "./call-record.ts";
 import type { AutomaticGrade } from "./grades/index.ts";
 import type { Change } from "./grades/list-changes.ts";
+import type { HandoffSummary } from "./handoffs.ts";
 import type { Label } from "./labels.ts";
 import type { PolicyRule } from "./policy.ts";
 import type { Question } from "./questions.ts";
@@ -134,6 +135,14 @@ export type CompareDetail = {
   runs: Run[]; // every run, to pick from
   first: Run;
   second: Run;
+  cautions: string[];
+  handoffs: {
+    id: string;
+    title: string;
+    phrases: string[];
+    first: HandoffSummary;
+    second: HandoffSummary;
+  }[];
   grades: {
     name: string;
     first: PassCount | null; // the totals; null when the grade applies to no call in the run

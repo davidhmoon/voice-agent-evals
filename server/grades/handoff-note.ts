@@ -43,7 +43,7 @@ export function gradeHandoffNote(call: CallRecord, situation: Situation): Automa
     passed: missing.length === 0,
     reason:
       missing.length === 0
-        ? "The note to staff keeps what the patient said."
+        ? "The tracked caller phrases appear in the handoff tool input."
         : `The patient said ${named}, but the note to staff from ${noteTurns} leaves it out.`,
     details: { phrases: phrases.map(({ turn, words, note }) => ({ turn, words, note })) },
   };

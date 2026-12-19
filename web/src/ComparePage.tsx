@@ -6,6 +6,7 @@ import type { Run } from "../../server/call-record.ts";
 import { ChangeLists } from "./ChangeLists.tsx";
 import { CompareTable } from "./CompareTable.tsx";
 import { CostTable } from "./CostTable.tsx";
+import { HandoffTable } from "./HandoffTable.tsx";
 import { useApi } from "./useApi.ts";
 import { VersionLine } from "./VersionLine.tsx";
 
@@ -37,7 +38,15 @@ export function ComparePage() {
       </div>
       <VersionLine version={first} />
       <VersionLine version={second} />
-      <ChangeLists data={data} />
+      {data.cautions.length > 0 && (
+        <section className="notice">
+          <h2>Descriptive counts only</h2>
+          <p>Using current scenario definitions on saved calls. Directional comparisons are off.</p>
+          <ul>{data.cautions.map((message) => <li key={message}>{message}</li>)}</ul>
+        </section>
+      )}
+      <HandoffTable data={data} />
+      {!data.cautions.length && <ChangeLists data={data} />}
       <CompareTable data={data} />
       <CostTable data={data} />
     </>

@@ -133,3 +133,17 @@ pre { margin: 2px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .before-after { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-start; }
 .before-after table { font-size: 14px; }
 .changed { background: #fff1b8; font-weight: 600; }
+
+/* Handoffs in the two runs */
+.handoffs .scroll { overflow-x: auto; }
+.handoffs table { width: 100%; font-variant-numeric: tabular-nums; }
+.handoffs tbody th { background: white; }
+.handoffs tbody + tbody { border-top: 2px solid #bdc9d4; }
+.handoffs thead th:first-child { width: 29%; }
+.handoffs thead th { white-space: nowrap; }
+.handoffs tbody th[scope="rowgroup"] small { display: block; font-weight: 400; margin-top: 3px; }
+.handoffs .some-failed { background: #fff1ee; }
+.handoffs .some-failed a { color: inherit; }
+.review-links { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 14px; }
+.review-links a { white-space: nowrap; }
+.handoffs .quiet { margin: 10px 0 0; font-size: 14px; }

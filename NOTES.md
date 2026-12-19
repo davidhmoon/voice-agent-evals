@@ -844,3 +844,14 @@ See it working: open http://localhost:5173/check and scroll to "Grader v1 agains
 - Three of the four predictions did not hold as written.
 
 See it working: open http://localhost:5173/compare?first=2026-12-19T02-21-02-806Z_B&second=2026-12-19T03-29-36-503Z_C
+
+## Required handoffs on the compare page
+
+Written by a second AI session and reviewed before it was added.
+
+- **server/handoffs.ts** and **web/src/HandoffTable.tsx**: the compare page's first table counts every call that needed staff, including calls where no handoff was recorded, and links to each call to review.
+- **server/compare.ts** (changed): "better" and "worse" are no longer given for "handoff note", for unequal or unfinished counts, or when calls were made with a different situation file. The page says so.
+- **server/handoffs.test.ts**: eight tests of the new table and of the comparison, run on the saved calls in a database held in memory. Seventeen tests in all.
+- The reasons some grades give, the "What is checked" page, the README and the pictures in `docs/` were updated to match. No pass or fail changed.
+
+See it working: open http://localhost:5173/compare

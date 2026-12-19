@@ -10,8 +10,8 @@ export function CompareTable({ data }: { data: CompareDetail }) {
     <section>
       <h2>Every grade, by situation</h2>
       <p className="quiet">
-        Each number is passes out of the calls that were graded, and links to those calls. Rows where the two runs differ
-        are marked.
+        Each link opens the applicable calls. Counts exclude pending grades. We skip rankings for conditional notes,
+        pending grades and unequal samples. “Asked first” checks earlier target IDs. “Emergency advice” checks keywords.
       </p>
       <table className="compare">
         <thead>
@@ -46,7 +46,7 @@ export function CompareTable({ data }: { data: CompareDetail }) {
                     <td>
                       <CountLink count={row.second} runId={second.id} situationId={row.situation_id} />
                     </td>
-                    <td>{differs && `Version ${second.agent_version} is ${row.change}`}</td>
+                    <td>{grade.name === "handoff note" ? "Conditional only" : differs && `Version ${second.agent_version} is ${row.change}`}</td>
                   </tr>
                 );
               })}

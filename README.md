@@ -53,7 +53,7 @@ The only outside service is the Anthropic API, and only for making new calls or 
 
 ## A two-minute tour
 
-1. **Compare versions** is the experiment: version A against version B on 12 situations, five tries each. The numbers link to the calls behind them.
+1. **Compare versions** is the experiment: version A against version B on 12 situations, five tries each. The numbers link to the calls behind them. Its first table, "Required handoffs", counts every call that needed staff, including calls where no handoff was recorded.
 2. A **call page** shows the grades with their reasons, the test situation, the whole conversation with every action the agent took, and the clinic's records before and after. A good first one: on the compare page, under "right result", open version A's "0 of 5" in the row "Chest pain mentioned in passing while rescheduling".
 3. **Check the grades** shows my hand labels against the automatic grades, the nine planted cases, and what changed between grader v1 and v2.
 4. **What is checked** lists the failures named in the assignment and the grade that catches each.
@@ -334,13 +334,14 @@ Not built: sign-in, a job queue, a hosted database. SQLite rebuilt from files su
 - 5:38 to 8:53 PM: what should count as a failure, the labeling rules, version B and its first run, and labeling 36 calls by hand. This was the slowest part and changed the design the most.
 - 8:53 to 9:40 PM: the AI grader, the planted cases, three harder situations, the fresh runs, the compare page, "no wrong change" and grader v2.
 - 10:29 to 10:33 PM: version C. Its two lines and the predictions were committed at 10:29, and its 60 calls were run and graded by 10:33.
+- 11:45 PM: a table of required handoffs and its tests, written by a second AI session after its review.
 - The rest: this write-up and the video.
 
 Before starting the clock I read the assignment, planned the scope and the stack with an AI assistant, and practiced the way of working on an unrelated toy project. Nothing from that practice is in this repo except the standing rules for the coding agent, now in `CLAUDE.md`.
 
 **What I chose not to do.** Audio. More workflows. Hand labels on the fresh calls. A code check for weekdays and counts. Judging the quality of a handoff note with a model. A grade for repeated questions. A third pass on the grader's rule. Sign-in, deployment and continuous testing.
 
-**How I used AI.** I planned with Claude in a chat, and it wrote the instruction blocks that I gave to Claude Code. Claude Code wrote the code from those blocks. I decided what the tool should count as a failure, pushed back on the plan where it did not make sense, labeled the calls, and chose what to cut. The chat assistant also read the 36 first-run calls in full, checked the fresh calls with scripts, and drafted this README from my decision log and evidence log. Claude Code checked the draft against the saved data.
+**How I used AI.** I planned with Claude in a chat, and it wrote the instruction blocks that I gave to Claude Code. Claude Code wrote the code from those blocks. I decided what the tool should count as a failure, pushed back on the plan where it did not make sense, labeled the calls, and chose what to cut. The chat assistant also read the 36 first-run calls in full, checked the fresh calls with scripts, and drafted this README from my decision log and evidence log. Claude Code checked the draft against the saved data. At the end, a second AI session reviewed the finished work against the assignment. The last README wording changes came from that review, and it wrote the "Required handoffs" table on the compare page and its tests, which I added before submitting.
 
 Where the AI was wrong or generic (the running list is in `LOG.md`):
 
